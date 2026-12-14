@@ -4,6 +4,15 @@
 > **Style Anchor**: `16-bit cute dark-fantasy high-resolution pixel art sprite, chibi proportions, dark obsidian #141020 crisp 1px outer outline, rich abyssal indigo shadows, vibrant glowing magical accents, clean flat pixel clusters, no anti-aliasing, no blur, centered on solid transparent or #0E0B18 dark background, 1:1 square aspect ratio.`
 
 - **Import Settings**: Nearest-neighbor (`TEXTURE_FILTER_NEAREST`), Mipmaps OFF, Lossless compression.
+
+## Native Pixel Detail & Animation Production Rules
+
+- Artwork must be authored/rasterized directly at the listed native canvas size. Never satisfy a 128x128 or 256x256 requirement by enlarging a 16x16 preview.
+- Keep the silhouette readable at 1x scale. Use crisp 1–2 px outline strokes, clustered highlights, restrained material dithering, and deliberate shadow planes; avoid blur, anti-aliasing, gradients that smear pixel clusters, and random noise.
+- Character animation targets: 4-frame idle loop (breathing, blink, cloth/accessory motion), 3-frame anticipation, 4-frame attack, and 3-frame hit reaction. Keep feet/ground anchor fixed across frames.
+- Standard enemy animation targets: 4-frame idle loop, 4-frame attack, and 3-frame hit reaction. Elites and bosses should use 6-frame idle loops and 5–7-frame signature attacks with readable anticipation and recovery.
+- Projectile loops should use 4–6 frames; impact/explosion effects should use 6–8 one-shot frames. Keep each frame's canvas and pivot identical so animation does not jitter.
+- For sprite sheets, use one animation per row, equal-sized cells matching the asset's native resolution, transparent backgrounds, and explicit frame order in the filename/metadata. Do not mix idle, attack, and hit frames in one unordered strip.
 - **Target Native Source Sprite Resolutions**:
   - Characters, Standard Enemies, Weapons, Elements, Synergies, Projectiles, Impacts, Relics, Tile Modifiers, UI Icons: `128x128` px (authored high-density pixel art)
   - Bosses, Elite Enemies, Mini-Bosses, Large Summons: `256x256` px
