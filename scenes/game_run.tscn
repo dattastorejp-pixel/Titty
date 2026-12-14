@@ -1,0 +1,782 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_ui.gd" id="1_game_ui"]
+[ext_resource type="Script" path="res://scripts/core/weapon_and_element_engine.gd" id="2_weapon_engine"]
+[ext_resource type="Script" path="res://scripts/core/combat_manager.gd" id="3_combat_mgr"]
+[ext_resource type="Script" path="res://scripts/core/tetris_board.gd" id="4_tetris_board"]
+
+[node name="GameRun" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_game_ui")
+
+[node name="WeaponAndElementEngine" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_weapon_engine")
+
+[node name="CombatManager" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_combat_mgr")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.054902, 0.0431373, 0.0941176, 1)
+
+[node name="RootMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="MainVBox" type="VBoxContainer" parent="RootMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopBarPanel" type="PanelContainer" parent="RootMargin/MainVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TopBarHBox" type="HBoxContainer" parent="RootMargin/MainVBox/TopBarPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TopWaveLabel" type="Label" parent="RootMargin/MainVBox/TopBarPanel/TopBarHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 15
+text = "WAVE 1  •  DEPTH 0"
+
+[node name="TopGoldLabel" type="Label" parent="RootMargin/MainVBox/TopBarPanel/TopBarHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.882353, 0.34902, 1)
+theme_override_font_sizes/font_size = 14
+text = "Gold: 0"
+
+[node name="TopRpLabel" type="Label" parent="RootMargin/MainVBox/TopBarPanel/TopBarHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.388235, 0.878431, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "RP: 0"
+
+[node name="TouchToggleBtn" type="Button" parent="RootMargin/MainVBox/TopBarPanel/TopBarHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Touch: OFF"
+
+[node name="HudMuteBtn" type="Button" parent="RootMargin/MainVBox/TopBarPanel/TopBarHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "SFX: ON"
+
+[node name="ExtractBtn" type="Button" parent="RootMargin/MainVBox/TopBarPanel/TopBarHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+disabled = true
+text = "VICTORY AT W10"
+
+[node name="PauseBtn" type="Button" parent="RootMargin/MainVBox/TopBarPanel/TopBarHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "PAUSE [P]"
+
+[node name="ThreeZoneHBox" type="HBoxContainer" parent="RootMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="LeftZonePanel" type="PanelContainer" parent="RootMargin/MainVBox/ThreeZoneHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(310, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.85
+
+[node name="LeftScroll" type="ScrollContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel"]
+layout_mode = 2
+
+[node name="LeftVBox" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="HeroRow" type="HBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HudHeroPortrait" type="TextureRect" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox/HeroRow"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="HeroStatsVBox" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox/HeroRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="HudHeroNameLvlLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox/HeroRow/HeroStatsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Ignis Pyreweaver (Lv.1)"
+
+[node name="HpLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox/HeroRow/HeroStatsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.721569, 0.768627, 1)
+theme_override_font_sizes/font_size = 12
+text = "HP: 120 / 120"
+
+[node name="HpBar" type="ProgressBar" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox/HeroRow/HeroStatsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="ShieldXpRow" type="HBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ShieldLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox/ShieldXpRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54902, 0.909804, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "Shield: 0"
+
+[node name="XpLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox/ShieldXpRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.752941, 0.878431, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "XP 0/40 (Lv.1)"
+
+[node name="XpBar" type="ProgressBar" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+show_percentage = false
+
+[node name="ScoreLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 14
+text = "Score: 0"
+
+[node name="MultiplierLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45098, 0.780392, 1)
+theme_override_font_sizes/font_size = 14
+text = "Base 32  x  1.0 Mult"
+
+[node name="ComboTSpinLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.764706, 0.713726, 0.890196, 1)
+theme_override_font_sizes/font_size = 11
+text = "Combo: 0  |  T-Spins: 0  |  Synergies: 0"
+
+[node name="BurstRow" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="BurstBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox/BurstRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "BURST READY [E]"
+
+[node name="BurstBar" type="ProgressBar" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox/BurstRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="WeaponsHeader" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.388235, 0.878431, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "TETROMINO WEAPONS (Lv.5+ = EVOLUTION)"
+
+[node name="WeaponsList" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RelicsHeaderLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 12
+text = "RELICS & JOKERS (0)"
+
+[node name="RelicsFlow" type="HFlowContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 5
+
+[node name="SummonsHeader" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.423529, 1, 0.611765, 1)
+theme_override_font_sizes/font_size = 12
+text = "ACTIVE SUMMONS & TOTEMS"
+
+[node name="SummonsList" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/LeftZonePanel/LeftScroll/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="CenterColumn" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="CenterInfoPanel" type="PanelContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BoardStatusBanner" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/CenterInfoPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.619608, 0.909804, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "Grid Clear • Tetrises & T-Spins Interrupt Enemies!"
+
+[node name="PlayfieldRow" type="HBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="SidePiecesColumn" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow"]
+custom_minimum_size = Vector2(92, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HoldPanel" type="PanelContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/SidePiecesColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HoldVBox" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/HoldPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HoldTitle" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/HoldPanel/HoldVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 11
+text = "HOLD [C]"
+
+[node name="HoldPreview" type="Control" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/HoldPanel/HoldVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+
+[node name="NextPanel" type="PanelContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/SidePiecesColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NextVBox" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/NextPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="NextTitle" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/NextPanel/NextVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.388235, 0.878431, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "NEXT"
+
+[node name="NextPreview" type="Control" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/NextPanel/NextVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 232)
+layout_mode = 2
+
+[node name="ControlsHint" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/SidePiecesColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.658824, 0.611765, 0.788235, 1)
+theme_override_font_sizes/font_size = 10
+text = "Move: A/D or ◀/▶
+Rot: W/X & Z/Q
+Drop: S / Space
+Hold: C / Shift
+Burst: E / F"
+autowrap_mode = 3
+
+[node name="BoardCenter" type="CenterContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow"]
+layout_mode = 2
+
+[node name="BoardFrame" type="Control" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/BoardCenter"]
+custom_minimum_size = Vector2(280, 560)
+layout_mode = 2
+
+[node name="BoardShakeHolder" type="Node2D" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/BoardCenter/BoardFrame"]
+unique_name_in_owner = true
+
+[node name="TetrisBoard" type="Node2D" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/BoardCenter/BoardFrame/BoardShakeHolder"]
+unique_name_in_owner = true
+script = ExtResource("4_tetris_board")
+
+[node name="VFXLayer" type="Control" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/BoardCenter/BoardFrame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PopupLayer" type="Control" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/PlayfieldRow/BoardCenter/BoardFrame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TouchControlsBar" type="HBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="TouchLeftBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/TouchControlsBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 42)
+layout_mode = 2
+text = "◀"
+
+[node name="TouchSoftBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/TouchControlsBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 42)
+layout_mode = 2
+text = "▼"
+
+[node name="TouchRightBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/TouchControlsBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 42)
+layout_mode = 2
+text = "▶"
+
+[node name="TouchHardBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/TouchControlsBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 42)
+layout_mode = 2
+text = "DROP"
+
+[node name="TouchCcwBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/TouchControlsBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 42)
+layout_mode = 2
+text = "↺"
+
+[node name="TouchCwBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/TouchControlsBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 42)
+layout_mode = 2
+text = "↻"
+
+[node name="TouchHoldBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/TouchControlsBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 42)
+layout_mode = 2
+text = "HOLD"
+
+[node name="TouchBurstBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/CenterColumn/TouchControlsBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 42)
+layout_mode = 2
+text = "BURST"
+
+[node name="RightZonePanel" type="PanelContainer" parent="RootMargin/MainVBox/ThreeZoneHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.08
+
+[node name="RightVBox" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ActionCountdownPanel" type="PanelContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ActionVBox" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/ActionCountdownPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PieceCounterLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/ActionCountdownPanel/ActionVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 14
+text = "MONSTER ACTION:  0 / 5 Pieces"
+
+[node name="PieceCounterBar" type="ProgressBar" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/ActionCountdownPanel/ActionVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+max_value = 5.0
+show_percentage = false
+
+[node name="ActionWarningLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/ActionCountdownPanel/ActionVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.827451, 0.780392, 0.921569, 1)
+theme_override_font_sizes/font_size = 11
+text = "Enemy strikes after 5 pieces."
+autowrap_mode = 3
+
+[node name="BossPhaseLabel" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/ActionCountdownPanel/ActionVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.34902, 0.780392, 1)
+theme_override_font_sizes/font_size = 12
+text = "Phase I"
+
+[node name="EnemiesHeader" type="Label" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45098, 0.560784, 1)
+theme_override_font_sizes/font_size = 12
+text = "ACTIVE ENEMIES & INTENTS"
+
+[node name="EnemiesScroll" type="ScrollContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.15
+
+[node name="EnemiesList" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/EnemiesScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="RightTabBar" type="HBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TabUpgradesBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/RightTabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "GOLD SHOP"
+
+[node name="TabSynergiesBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/RightTabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "SYNERGIES"
+
+[node name="TabLogBtn" type="Button" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/RightTabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "COMBAT LOG"
+
+[node name="RightTabScroll" type="ScrollContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.85
+
+[node name="RightTabContent" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/RightTabScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="UpgradesList" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/RightTabScroll/RightTabContent"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="SynergiesPanel" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/RightTabScroll/RightTabContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="CombatLogList" type="VBoxContainer" parent="RootMargin/MainVBox/ThreeZoneHBox/RightZonePanel/RightVBox/RightTabScroll/RightTabContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="DraftModalOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.06, 0.86)
+
+[node name="CenterContainer" type="CenterContainer" parent="DraftModalOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DraftModalPanel" type="PanelContainer" parent="DraftModalOverlay/CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(820, 420)
+layout_mode = 2
+
+[node name="DraftVBox" type="VBoxContainer" parent="DraftModalOverlay/CenterContainer/DraftModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DraftHeader" type="HBoxContainer" parent="DraftModalOverlay/CenterContainer/DraftModalPanel/DraftVBox"]
+layout_mode = 2
+
+[node name="DraftTitle" type="Label" parent="DraftModalOverlay/CenterContainer/DraftModalPanel/DraftVBox/DraftHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 18
+text = "WAVE CLEARED — CHOOSE 1 OF 3 UPGRADES"
+
+[node name="DraftRerollBtn" type="Button" parent="DraftModalOverlay/CenterContainer/DraftModalPanel/DraftVBox/DraftHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 34)
+layout_mode = 2
+text = "REROLL DRAFT (1 left)"
+
+[node name="DraftCardsRow" type="HBoxContainer" parent="DraftModalOverlay/CenterContainer/DraftModalPanel/DraftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="ShrineModalOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.06, 0.86)
+
+[node name="CenterContainer" type="CenterContainer" parent="ShrineModalOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ShrineModalPanel" type="PanelContainer" parent="ShrineModalOverlay/CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(620, 340)
+layout_mode = 2
+
+[node name="ShrineVBox" type="VBoxContainer" parent="ShrineModalOverlay/CenterContainer/ShrineModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ShrineTitleLabel" type="Label" parent="ShrineModalOverlay/CenterContainer/ShrineModalPanel/ShrineVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.529412, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "Abyssal Shrine"
+
+[node name="ShrineDescLabel" type="Label" parent="ShrineModalOverlay/CenterContainer/ShrineModalPanel/ShrineVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.858824, 0.823529, 0.941176, 1)
+theme_override_font_sizes/font_size = 13
+text = "Choose a blessing or dark pact."
+autowrap_mode = 3
+
+[node name="ShrineChoicesList" type="VBoxContainer" parent="ShrineModalOverlay/CenterContainer/ShrineModalPanel/ShrineVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="PauseModalOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.06, 0.84)
+
+[node name="CenterContainer" type="CenterContainer" parent="PauseModalOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseModalPanel" type="PanelContainer" parent="PauseModalOverlay/CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 320)
+layout_mode = 2
+
+[node name="PauseVBox" type="VBoxContainer" parent="PauseModalOverlay/CenterContainer/PauseModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PauseTitle" type="Label" parent="PauseModalOverlay/CenterContainer/PauseModalPanel/PauseVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 18
+text = "DESCENT PAUSED"
+
+[node name="PauseResumeBtn" type="Button" parent="PauseModalOverlay/CenterContainer/PauseModalPanel/PauseVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "RESUME DESCENT"
+
+[node name="PauseTouchBtn" type="Button" parent="PauseModalOverlay/CenterContainer/PauseModalPanel/PauseVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "TOGGLE TOUCH CONTROLS"
+
+[node name="PauseMuteBtn" type="Button" parent="PauseModalOverlay/CenterContainer/PauseModalPanel/PauseVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "SFX: ON"
+
+[node name="PauseAbandonBtn" type="Button" parent="PauseModalOverlay/CenterContainer/PauseModalPanel/PauseVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "END RUN & CLAIM REWARDS"
+
+[node name="PauseMenuBtn" type="Button" parent="PauseModalOverlay/CenterContainer/PauseModalPanel/PauseVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "RETURN TO MAIN MENU"
+
+[node name="RunEndOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.06, 0.88)
+
+[node name="CenterContainer" type="CenterContainer" parent="RunEndOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RunEndModalPanel" type="PanelContainer" parent="RunEndOverlay/CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 440)
+layout_mode = 2
+
+[node name="RunEndVBox" type="VBoxContainer" parent="RunEndOverlay/CenterContainer/RunEndModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="RunEndTitle" type="Label" parent="RunEndOverlay/CenterContainer/RunEndModalPanel/RunEndVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 22
+text = "DESCENT ENDED"
+
+[node name="RunEndStatsGrid" type="GridContainer" parent="RunEndOverlay/CenterContainer/RunEndModalPanel/RunEndVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="RunEndButtons" type="HBoxContainer" parent="RunEndOverlay/CenterContainer/RunEndModalPanel/RunEndVBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="RunEndRetryBtn" type="Button" parent="RunEndOverlay/CenterContainer/RunEndModalPanel/RunEndVBox/RunEndButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 42)
+layout_mode = 2
+text = "PLAY AGAIN"
+
+[node name="RunEndPrestigeBtn" type="Button" parent="RunEndOverlay/CenterContainer/RunEndModalPanel/RunEndVBox/RunEndButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 42)
+layout_mode = 2
+text = "ABYSSAL REBIRTH"
+
+[node name="RunEndMenuBtn" type="Button" parent="RunEndOverlay/CenterContainer/RunEndModalPanel/RunEndVBox/RunEndButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 42)
+layout_mode = 2
+text = "MAIN MENU"

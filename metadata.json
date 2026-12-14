@@ -1,0 +1,6 @@
+{
+  "name": "TETRIS: ENDLESS DESCENT",
+  "description": "A Godot 4.3+ Cute Dark-Fantasy Pixel Art roguelike incremental Tetris hybrid combining Tetromino weapons, elemental synergies, Vampire Survivors combat, and Balatro-style joker relics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

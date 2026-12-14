@@ -1,0 +1,551 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_main_menu"]
+
+[node name="MainMenu" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main_menu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.054902, 0.0431373, 0.0941176, 1)
+
+[node name="RootMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="MainVBox" type="VBoxContainer" parent="RootMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderPanel" type="PanelContainer" parent="RootMargin/MainVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HeaderHBox" type="HBoxContainer" parent="RootMargin/MainVBox/HeaderPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleBox" type="VBoxContainer" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="GameTitle" type="Label" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 22
+text = "TETRIS: ENDLESS DESCENT"
+
+[node name="GameSubtitle" type="Label" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.752941, 0.690196, 0.890196, 1)
+theme_override_font_sizes/font_size = 12
+text = "Dark-Fantasy Roguelike Survival  •  5 / 4 / 4 / 3 Piece-Paced Combat"
+
+[node name="CurrencyRow" type="HBoxContainer" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 18
+
+[node name="GoldBox" type="HBoxContainer" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/CurrencyRow"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="GoldIcon" type="TextureRect" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/CurrencyRow/GoldBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="GoldLabel" type="Label" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/CurrencyRow/GoldBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.882353, 0.34902, 1)
+theme_override_font_sizes/font_size = 15
+text = "100"
+
+[node name="ResearchBox" type="HBoxContainer" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/CurrencyRow"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ResearchIcon" type="TextureRect" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/CurrencyRow/ResearchBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="ResearchLabel" type="Label" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/CurrencyRow/ResearchBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.388235, 0.878431, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "0 RP"
+
+[node name="ShardBox" type="HBoxContainer" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/CurrencyRow"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="VoidShardIcon" type="TextureRect" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/CurrencyRow/ShardBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="VoidShardLabel" type="Label" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/CurrencyRow/ShardBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.34902, 0.780392, 1)
+theme_override_font_sizes/font_size = 15
+text = "0 Shards"
+
+[node name="HeaderRight" type="VBoxContainer" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="BestRunLabel" type="Label" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/HeaderRight"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.796078, 0.74902, 0.909804, 1)
+theme_override_font_sizes/font_size = 11
+text = "Best Wave: 0  |  Ascension: 0  |  Rebirths: 0"
+
+[node name="HeaderButtons" type="HBoxContainer" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/HeaderRight"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="AssetStatusButton" type="Button" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/HeaderRight/HeaderButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Art & Asset Status"
+
+[node name="MuteButton" type="Button" parent="RootMargin/MainVBox/HeaderPanel/HeaderHBox/HeaderRight/HeaderButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "SFX: ON"
+
+[node name="BodyHBox" type="HBoxContainer" parent="RootMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="DescentPanel" type="PanelContainer" parent="RootMargin/MainVBox/BodyHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.95
+
+[node name="DescentVBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeroSelectHeader" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 14
+text = "CHOOSE YOUR HERO"
+
+[node name="CharacterGrid" type="GridContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="SelectedHeroBanner" type="PanelContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BannerHBox" type="HBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeroPortrait" type="TextureRect" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="BannerInfo" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="HeroNameLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Ignis Pyreweaver"
+
+[node name="HeroArchetypeLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.752941, 0.701961, 0.878431, 1)
+theme_override_font_sizes/font_size = 12
+text = "Archetype: INFERNO  |  Base HP: 120"
+
+[node name="WeaponRow" type="HBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeroWeaponIcon" type="TextureRect" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo/WeaponRow"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="HeroWeaponLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo/WeaponRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.882353, 0.34902, 1)
+theme_override_font_sizes/font_size = 13
+text = "Starting Weapon [L]: Pyre Cleaver"
+
+[node name="HeroPassiveLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.858824, 0.831373, 0.941176, 1)
+theme_override_font_sizes/font_size = 12
+text = "Ember Cascade: +30% Fire damage."
+autowrap_mode = 3
+
+[node name="HeroMultipliersLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.423529, 1, 0.611765, 1)
+theme_override_font_sizes/font_size = 11
+text = "Active Meta Power: DMG x1.0"
+autowrap_mode = 3
+
+[node name="AscensionBox" type="PanelContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AscVBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AscRow" type="HBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox/AscVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="AscensionDecBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox/AscVBox/AscRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 30)
+layout_mode = 2
+text = "<"
+
+[node name="AscensionTitleLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox/AscVBox/AscRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.45098, 0.560784, 1)
+theme_override_font_sizes/font_size = 14
+text = "Depth 0: Abyssal Gate"
+
+[node name="AscensionIncBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox/AscVBox/AscRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 30)
+layout_mode = 2
+text = ">"
+
+[node name="AscensionSummaryLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox/AscVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.788235, 0.745098, 0.882353, 1)
+theme_override_font_sizes/font_size = 11
+text = "Standard rules."
+autowrap_mode = 3
+
+[node name="StartDescentBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "START ENDLESS DESCENT"
+
+[node name="MetaPanel" type="PanelContainer" parent="RootMargin/MainVBox/BodyHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+
+[node name="MetaVBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/MetaPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MetaTabBar" type="HBoxContainer" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TabAttributesBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaTabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "META ATTRIBUTES"
+
+[node name="TabResearchBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaTabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "RESEARCH LAB"
+
+[node name="TabPrestigeBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaTabBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "ABYSSAL REBIRTH"
+
+[node name="MetaScroll" type="ScrollContainer" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MetaContent" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="AttributesList" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ResearchList" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="PrestigeContainer" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="PrestigeBanner" type="PanelContainer" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent/PrestigeContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PrestigeBannerVBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent/PrestigeContainer/PrestigeBanner"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PrestigeTitle" type="Label" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent/PrestigeContainer/PrestigeBanner/PrestigeBannerVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.529412, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "ABYSSAL REBIRTH (PRESTIGE)"
+
+[node name="PrestigeStatsLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent/PrestigeContainer/PrestigeBanner/PrestigeBannerVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.807843, 0.941176, 1)
+theme_override_font_sizes/font_size = 12
+text = "Unspent Void Shards: 0"
+autowrap_mode = 3
+
+[node name="PendingShardsLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent/PrestigeContainer/PrestigeBanner/PrestigeBannerVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.882353, 0.34902, 1)
+theme_override_font_sizes/font_size = 14
+text = "Pending Rebirth Yield: +0 Void Shards"
+
+[node name="PerformRebirthBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent/PrestigeContainer/PrestigeBanner/PrestigeBannerVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "REACH WAVE 5 TO REBIRTH"
+
+[node name="BlessingsHeader" type="Label" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent/PrestigeContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.866667, 0.678431, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "ETERNAL VOID BLESSINGS (KEPT ACROSS REBIRTHS)"
+
+[node name="BlessingsList" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/MetaPanel/MetaVBox/MetaScroll/MetaContent/PrestigeContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="AssetModalOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.06, 0.82)
+
+[node name="CenterContainer" type="CenterContainer" parent="AssetModalOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AssetModalPanel" type="PanelContainer" parent="AssetModalOverlay/CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(860, 560)
+layout_mode = 2
+
+[node name="ModalVBox" type="VBoxContainer" parent="AssetModalOverlay/CenterContainer/AssetModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ModalHeader" type="HBoxContainer" parent="AssetModalOverlay/CenterContainer/AssetModalPanel/ModalVBox"]
+layout_mode = 2
+
+[node name="ModalTitle" type="Label" parent="AssetModalOverlay/CenterContainer/AssetModalPanel/ModalVBox/ModalHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.388235, 0.878431, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "ART PROMPTS & PIXEL ASSET STATUS (res://assets/generated/)"
+
+[node name="CloseAssetModalBtn" type="Button" parent="AssetModalOverlay/CenterContainer/AssetModalPanel/ModalVBox/ModalHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 30)
+layout_mode = 2
+text = "CLOSE"
+
+[node name="AssetSummaryLabel" type="Label" parent="AssetModalOverlay/CenterContainer/AssetModalPanel/ModalVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.819608, 0.921569, 1)
+theme_override_font_sizes/font_size = 12
+text = "Checking assets..."
+autowrap_mode = 3
+
+[node name="FilterRow" type="HBoxContainer" parent="AssetModalOverlay/CenterContainer/AssetModalPanel/ModalVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AssetFilterAllBtn" type="Button" parent="AssetModalOverlay/CenterContainer/AssetModalPanel/ModalVBox/FilterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ALL ASSETS"
+
+[node name="AssetFilterDiskBtn" type="Button" parent="AssetModalOverlay/CenterContainer/AssetModalPanel/ModalVBox/FilterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "DISK PNGs"
+
+[node name="AssetFilterProcBtn" type="Button" parent="AssetModalOverlay/CenterContainer/AssetModalPanel/ModalVBox/FilterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "PROCEDURAL FALLBACKS"
+
+[node name="AssetScroll" type="ScrollContainer" parent="AssetModalOverlay/CenterContainer/AssetModalPanel/ModalVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AssetReportList" type="VBoxContainer" parent="AssetModalOverlay/CenterContainer/AssetModalPanel/ModalVBox/AssetScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="PrestigeConfirmOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.06, 0.86)
+
+[node name="CenterContainer" type="CenterContainer" parent="PrestigeConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PrestigeConfirmPanel" type="PanelContainer" parent="PrestigeConfirmOverlay/CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 260)
+layout_mode = 2
+
+[node name="ConfirmVBox" type="VBoxContainer" parent="PrestigeConfirmOverlay/CenterContainer/PrestigeConfirmPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ConfirmTitle" type="Label" parent="PrestigeConfirmOverlay/CenterContainer/PrestigeConfirmPanel/ConfirmVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.529412, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "CONFIRM ABYSSAL REBIRTH"
+
+[node name="PrestigeConfirmDesc" type="Label" parent="PrestigeConfirmOverlay/CenterContainer/PrestigeConfirmPanel/ConfirmVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.894118, 0.858824, 0.960784, 1)
+theme_override_font_sizes/font_size = 13
+text = "Rebirth info..."
+autowrap_mode = 3
+
+[node name="ConfirmBtns" type="HBoxContainer" parent="PrestigeConfirmOverlay/CenterContainer/PrestigeConfirmPanel/ConfirmVBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="PrestigeCancelBtn" type="Button" parent="PrestigeConfirmOverlay/CenterContainer/PrestigeConfirmPanel/ConfirmVBox/ConfirmBtns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 38)
+layout_mode = 2
+text = "CANCEL"
+
+[node name="PrestigeConfirmBtn" type="Button" parent="PrestigeConfirmOverlay/CenterContainer/PrestigeConfirmPanel/ConfirmVBox/ConfirmBtns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 38)
+layout_mode = 2
+text = "CONFIRM REBIRTH"
