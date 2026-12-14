@@ -9,6 +9,7 @@ const GENERATED_ROOT: String = "res://assets/generated"
 const OUTLINE_HEX: String = "#141020"
 
 var _cache: Dictionary = {}
+var _render_target_size: int = 128
 
 # Currated Cute Dark-Fantasy Pixel Art Palettes
 const PALETTES: Dictionary = {
@@ -215,14 +216,14 @@ func get_texture(category: String, id: String) -> Texture2D:
 			_cache[cache_key] = loaded
 			return loaded
 
-	var img: Image = _build_procedural_pixel_art(category, id)
-	# Determine target source resolution: 256x256 for Elites, Mini-Bosses, and Bosses; 128x128 for others
+	# Render procedural art at its native target resolution. Do not upscale a 16x16
+	# matrix after the fact: matrix cells are rasterized directly into 128/256px canvases.
 	var target_res: int = 128
 	if category == "enemies" and (id.begins_with("elite_") or id.begins_with("miniboss_") or id.begins_with("boss_")):
 		target_res = 256
-
-	var scaled_img: Image = _scale_nearest(img, target_res, target_res)
-	var tex: ImageTexture = ImageTexture.create_from_image(scaled_img)
+	_render_target_size = target_res
+	var img: Image = _build_procedural_pixel_art(category, id)
+	var tex: ImageTexture = ImageTexture.create_from_image(img)
 	_cache[cache_key] = tex
 	return tex
 
@@ -283,13 +284,16 @@ func get_asset_status_report() -> Array[Dictionary]:
 func _render_matrix(rows: Array[String], palette_key: String, pad_to: int = 0) -> Image:
 	var h: int = rows.size()
 	var w: int = rows[0].length() if h > 0 else 16
-	var target_size: int = max(pad_to, max(w, h))
+	var target_size: int = max(pad_to, max(_render_target_size, max(w, h)))
 	var offset_x: int = int((target_size - w) / 2)
 	var offset_y: int = int((target_size - h) / 2)
+	var cell_w: float = float(target_size) / float(maxi(1, w))
+	var cell_h: float = float(target_size) / float(maxi(1, h))
 
 	var img: Image = Image.create_empty(target_size, target_size, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var pal: Dictionary = PALETTES.get(palette_key, PALETTES["relics"])
+	var outline: Color = Color(OUTLINE_HEX)
 
 	for y in range(h):
 		var row: String = rows[y]
@@ -297,10 +301,58 @@ func _render_matrix(rows: Array[String], palette_key: String, pad_to: int = 0) -
 			var ch: String = row[x]
 			if ch == "." or ch == " ":
 				continue
-			var hex: String = pal.get(ch, OUTLINE_HEX)
-			if not hex.is_empty():
-				img.set_pixel(offset_x + x, offset_y + y, Color(hex))
+			var hex: String = str(pal.get(ch, OUTLINE_HEX))
+			if hex.is_empty():
+				continue
+			var base_col: Color = Color(hex)
+			var left: int = offset_x + int(floor(float(x) * cell_w))
+			var top: int = offset_y + int(floor(float(y) * cell_h))
+			var right: int = offset_x + int(floor(float(x + 1) * cell_w))
+			var bottom: int = offset_y + int(floor(float(y + 1) * cell_h))
+			var cw: int = maxi(1, right - left)
+			var chh: int = maxi(1, bottom - top)
+			var rect := Rect2i(left, top, cw, chh)
+
+			if base_col.is_equal_approx(outline):
+				# Keep interior dark details solid, but rasterize silhouette outlines as
+				# crisp one-pixel strokes instead of eight/sixteen-pixel blocks.
+				var neighbors: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+				var touches_empty: bool = false
+				for offset in neighbors:
+					var neighbor_ch: String = _matrix_char(rows, x + offset.x, y + offset.y)
+					if neighbor_ch == "." or neighbor_ch == " ":
+						touches_empty = true
+						break
+				if not touches_empty:
+					img.fill_rect(rect, outline)
+				else:
+					if _matrix_char(rows, x, y - 1) != "o":
+						img.fill_rect(Rect2i(left, top, cw, 1), outline)
+					if _matrix_char(rows, x + 1, y) != "o":
+						img.fill_rect(Rect2i(right - 1, top, 1, chh), outline)
+					if _matrix_char(rows, x, y + 1) != "o":
+						img.fill_rect(Rect2i(left, bottom - 1, cw, 1), outline)
+					if _matrix_char(rows, x - 1, y) != "o":
+						img.fill_rect(Rect2i(left, top, 1, chh), outline)
+				continue
+
+			img.fill_rect(rect, base_col)
+			# Add tiny bevels, specular flecks and restrained dither inside each
+			# original cluster. These details are authored at native pixel scale.
+			if cw >= 6 and chh >= 6:
+				img.fill_rect(Rect2i(left + 1, top + 1, maxi(1, int(cw / 3)), 1), base_col.lightened(0.16))
+				img.set_pixel(right - 2, bottom - 2, base_col.darkened(0.14))
+				if (x * 13 + y * 7) % 9 == 0:
+					img.set_pixel(left + int(cw / 2), top + int(chh / 2), base_col.lightened(0.08))
 	return img
+
+
+func _matrix_char(rows: Array[String], x: int, y: int) -> String:
+	if y < 0 or y >= rows.size():
+		return "."
+	if x < 0 or x >= rows[y].length():
+		return "."
+	return rows[y][x]
 
 
 func _build_procedural_pixel_art(category: String, id: String) -> Image:
