@@ -866,6 +866,8 @@ func _on_boss_phase_changed(_enemy: Dictionary, phase_name: String) -> void:
 
 func _on_board_lines_cleared(clear_data: Dictionary) -> void:
 	var line_count: int = int(clear_data.get("line_count", 0))
+	if line_count <= 0:
+		return
 	var combo: int = max(0, int(clear_data.get("combo", 0)))
 	if line_count >= 4:
 		_shake_intensity = maxf(_shake_intensity, 6.0)

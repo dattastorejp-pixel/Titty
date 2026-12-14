@@ -53,7 +53,9 @@ var base_action_threshold: int = 5
 var cycle_interrupt_delay: int = 0
 var cycle_interrupt_weakened: bool = false
 var _last_piece_clear_data: Dictionary = {}
+var _has_pending_clear_result: bool = false
 var _resolving_piece_lock: bool = false
+var last_hard_drop_rows: int = 0
 
 # Player Combat Stats
 var player_hp: float = 120.0
@@ -139,6 +141,9 @@ func start_run(p_character_id: String = "", p_ascension: int = -1) -> void:
 	cycle_interrupt_delay = 0
 	cycle_interrupt_weakened = false
 	_last_piece_clear_data = {}
+	_has_pending_clear_result = false
+	_resolving_piece_lock = false
+	last_hard_drop_rows = 0
 
 	run_gold = BigNumber.zero()
 	run_research = BigNumber.zero()
@@ -152,7 +157,7 @@ func start_run(p_character_id: String = "", p_ascension: int = -1) -> void:
 
 	var start_piece: String = str(character_data["starting_weapon"])
 	var bonus_lvls: int = int(meta_mults["starting_weapon_bonus_levels"])
-	var synergies_on: bool = SaveManager.has_research("unlock_synergies") or true
+	var synergies_on: bool = SaveManager.has_research("unlock_synergies")
 	var base_summon_cap: int = 4 + (2 if character_id == "mirella" else 0)
 	weapon_engine.reset_engine(start_piece, bonus_lvls, synergies_on, base_summon_cap)
 
@@ -268,6 +273,8 @@ func start_next_wave() -> void:
 	cycle_interrupt_delay = 0
 	cycle_interrupt_weakened = false
 	_last_piece_clear_data = {}
+	_has_pending_clear_result = false
+	_resolving_piece_lock = false
 	active_enemies.clear()
 
 	board.set_wave_gravity_scale(current_wave)
@@ -391,13 +398,24 @@ func _on_piece_held(_held_id: String, swapped_in_id: String) -> void:
 
 func _on_lines_cleared(clear_data: Dictionary) -> void:
 	if not run_active:
+		_last_piece_clear_data = {}
+		_has_pending_clear_result = false
+		_resolving_piece_lock = false
 		return
-	_resolving_piece_lock = true
-	_last_piece_clear_data = clear_data
 
 	var line_count: int = int(clear_data.get("line_count", 0))
+	_last_piece_clear_data = clear_data.duplicate(true)
+	_has_pending_clear_result = true
+	if line_count <= 0:
+		_last_piece_clear_data["line_count"] = 0
+		_last_piece_clear_data["is_tetris"] = false
+		_last_piece_clear_data["is_t_spin"] = false
+		_emit_player_stats()
+		return
+
+	_resolving_piece_lock = true
 	var combo: int = max(0, int(clear_data.get("combo", 0)))
-	var is_tetris: bool = bool(clear_data.get("is_tetris", false))
+	var is_tetris: bool = line_count >= 4 and bool(clear_data.get("is_tetris", false))
 	var is_t_spin: bool = bool(clear_data.get("is_t_spin", false))
 	total_lines_cleared += line_count
 
@@ -471,27 +489,27 @@ func _on_lines_cleared(clear_data: Dictionary) -> void:
 
 		if line_count >= 2 and relics.has("cascade_joker"):
 			base_line_mult *= 1.50
+		var clear_hard_drop_rows: int = int(clear_data.get("hard_drop_rows", 0))
+		if relics.has("tempo_prism") and clear_hard_drop_rows > 0:
+			base_line_mult *= 1.60
 
 		var total_scale: float = base_line_mult * combo_mult * tile_bonus_mult * tile_penalty_mult
 		var force_crit: bool = is_tetris or is_t_spin
 		var ctx: Dictionary = _build_combat_context(force_crit, total_scale)
 
-		# Fire primary weapon & any piece types represented in the cleared lines
+		# Fire only equipped weapons whose piece types are represented in the cleared cells
 		var triggered_pieces: Dictionary = {}
 		for cell_info in clear_data.get("cleared_cells", []):
 			var pid: String = str(cell_info.get("piece_id", ""))
 			if weapon_engine.equipped_weapons.has(pid):
 				triggered_pieces[pid] = true
-		if triggered_pieces.is_empty():
-			for w_id in weapon_engine.equipped_weapons.keys():
-				triggered_pieces[w_id] = true
-				break
 
-		var trigger_repeats: int = 2 if (line_count >= 2 and relics.has("cascade_joker")) else 1
-		for _rep in range(trigger_repeats):
-			for pid in triggered_pieces.keys():
-				var hits: Array[Dictionary] = weapon_engine.fire_weapon(pid, active_enemies, ctx, total_scale)
-				_resolve_engine_events(hits)
+		if not triggered_pieces.is_empty():
+			var trigger_repeats: int = 2 if (line_count >= 2 and relics.has("cascade_joker")) else 1
+			for _rep in range(trigger_repeats):
+				for pid in triggered_pieces.keys():
+					var hits: Array[Dictionary] = weapon_engine.fire_weapon(pid, active_enemies, ctx, total_scale)
+					_resolve_engine_events(hits)
 
 		# Ignis Ember Cascade passive on 2+ lines
 		if character_id == "ignis" and line_count >= 2 and not active_enemies.is_empty():
@@ -502,6 +520,10 @@ func _on_lines_cleared(clear_data: Dictionary) -> void:
 
 
 func _on_piece_locked(piece_data: Dictionary) -> void:
+	var clear_data: Dictionary = _last_piece_clear_data if _has_pending_clear_result else {}
+	_last_piece_clear_data = {}
+	_has_pending_clear_result = false
+
 	if not run_active or paused_for_modal:
 		_resolving_piece_lock = false
 		return
@@ -510,8 +532,8 @@ func _on_piece_locked(piece_data: Dictionary) -> void:
 	total_pieces_locked += 1
 	pieces_sent += 1
 
-	var pid: String = str(piece_data.get("piece_id", "T"))
 	var hard_drop_rows: int = int(piece_data.get("hard_drop_rows", 0))
+	last_hard_drop_rows = hard_drop_rows
 	var hex_hits: int = int(piece_data.get("adjacent_hex_hits", 0))
 
 	# Chip damage from adjacent Hex Curses
@@ -521,20 +543,10 @@ func _on_piece_locked(piece_data: Dictionary) -> void:
 			_resolving_piece_lock = false
 			return
 
-	# 1. Resolve Piece Lock Attack (weapon matching piece fires if equipped; plus Hard Drop bonus)
-	if not active_enemies.is_empty():
-		var drop_scale: float = 0.55 + minf(0.45, float(hard_drop_rows) * 0.025)
-		if relics.has("tempo_prism") and hard_drop_rows > 0:
-			drop_scale *= 1.60
-		if weapon_engine.equipped_weapons.has(pid):
-			var lock_ctx: Dictionary = _build_combat_context(false, drop_scale)
-			var lock_hits: Array[Dictionary] = weapon_engine.fire_weapon(pid, active_enemies, lock_ctx, drop_scale)
-			_resolve_engine_events(lock_hits)
-
-	# 2. Check CLUTCH! Finisher & INTERRUPT if lines were cleared on this piece
-	var cleared_lines_now: int = int(_last_piece_clear_data.get("line_count", 0))
-	var was_tetris: bool = bool(_last_piece_clear_data.get("is_tetris", false))
-	var was_t_spin: bool = bool(_last_piece_clear_data.get("is_t_spin", false))
+	# 1. Check CLUTCH! Finisher & INTERRUPT if lines were cleared on this piece
+	var cleared_lines_now: int = int(clear_data.get("line_count", 0))
+	var was_tetris: bool = cleared_lines_now >= 4 and bool(clear_data.get("is_tetris", false))
+	var was_t_spin: bool = cleared_lines_now > 0 and bool(clear_data.get("is_t_spin", false))
 
 	if cleared_lines_now > 0 and pieces_sent >= get_effective_threshold():
 		# CLUTCH FINISHER!
@@ -567,7 +579,6 @@ func _on_piece_locked(piece_data: Dictionary) -> void:
 		enemy_interrupted.emit(actual_added, reason)
 		combat_log_event.emit("%s (+%d Piece Delay)" % [reason, actual_added], Color("#63e0ff"))
 
-	_last_piece_clear_data = {}
 	_resolving_piece_lock = false
 
 	# 3. Check Wave Clear BEFORE Enemy Post-Threshold Action
@@ -1201,6 +1212,9 @@ func end_run(victory: bool = false) -> void:
 		return
 	run_active = false
 	paused_for_modal = true
+	_last_piece_clear_data = {}
+	_has_pending_clear_result = false
+	_resolving_piece_lock = false
 	if board != null:
 		board.board_paused = true
 

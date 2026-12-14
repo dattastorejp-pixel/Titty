@@ -79,6 +79,7 @@ var _flash_rows: Array[int] = []
 var _flash_timer: float = 0.0
 var _interference_flash_timer: float = 0.0
 var _interference_flash_color: Color = Color("#ff4769")
+var last_clear_result: Dictionary = {}
 
 
 func _ready() -> void:
@@ -116,6 +117,7 @@ func reset_board() -> void:
 	freeze_debuff_timer = 0.0
 	_flash_rows.clear()
 	_flash_timer = 0.0
+	last_clear_result = {}
 
 	_refill_next_queue()
 	_spawn_next_piece()
@@ -758,7 +760,9 @@ func _lock_active_piece() -> void:
 	# Wait: emit lines_cleared first if lines cleared, then piece_locked (or bundle lines_cleared inside CombatManager).
 	# Emitting lines_cleared BEFORE piece_locked ensures CombatManager knows exact lines cleared on this piece
 	# when evaluating Clutch Finishers & Interrupts inside piece_locked!
+	last_clear_result = {}
 	_process_line_clears(t_spin_info)
+	locked_payload["line_count"] = int(last_clear_result.get("line_count", 0))
 
 	piece_locked.emit(locked_payload)
 
@@ -781,6 +785,22 @@ func _process_line_clears(t_spin_info: Dictionary) -> void:
 
 	if full_rows.is_empty():
 		combo_count = -1
+		last_clear_result = {
+			"line_count": 0,
+			"rows": [],
+			"is_tetris": false,
+			"is_t_spin": false,
+			"is_t_spin_mini": bool(t_spin_info.get("is_t_spin_mini", false)),
+			"combo": -1,
+			"hard_drop_rows": hard_drop_rows_this_piece,
+			"cleared_cells": [],
+			"blessed_cleared": [],
+			"cursed_cleared": [],
+			"mutated_cleared": [],
+			"burned_cleared": 0,
+			"volatile_chain_clears": 0
+		}
+		lines_cleared.emit(last_clear_result)
 		return
 
 	combo_count += 1
@@ -867,20 +887,22 @@ func _process_line_clears(t_spin_info: Dictionary) -> void:
 	_flash_timer = 0.18
 	SfxSynth.play_line_clear(line_count, combo_count, is_t_spin)
 
-	lines_cleared.emit({
+	last_clear_result = {
 		"line_count": line_count,
 		"rows": full_rows,
 		"is_tetris": is_tetris,
 		"is_t_spin": is_t_spin,
 		"is_t_spin_mini": bool(t_spin_info.get("is_t_spin_mini", false)),
 		"combo": combo_count,
+		"hard_drop_rows": hard_drop_rows_this_piece,
 		"cleared_cells": cleared_cells,
 		"blessed_cleared": blessed_cleared,
 		"cursed_cleared": cursed_cleared,
 		"mutated_cleared": mutated_cleared,
 		"burned_cleared": burned_cleared,
 		"volatile_chain_clears": volatile_chain_clears
-	})
+	}
+	lines_cleared.emit(last_clear_result)
 
 
 func _trigger_interference_flash(color: Color) -> void:

@@ -19,6 +19,8 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	if DisplayServer.get_name() == "headless":
+		return
 	_player = AudioStreamPlayer.new()
 	_player.name = "SynthPlayer"
 	_player.bus = "Master"
@@ -29,6 +31,14 @@ func _ready() -> void:
 	add_child(_player)
 	_player.play()
 	_playback = _player.get_stream_playback() as AudioStreamGeneratorPlayback
+
+
+func _exit_tree() -> void:
+	_voices.clear()
+	_playback = null
+	if _player != null:
+		_player.stop()
+		_player.stream = null
 
 
 func set_muted(muted: bool) -> void:

@@ -55,7 +55,7 @@ const SUMMON_DEFS: Dictionary = {
 
 # Active equipped weapons: piece_id -> {"level": int, "evolved": bool, "cooldown": float, "element": int, "kills": int}
 var equipped_weapons: Dictionary = {}
-var unlocked_synergies_enabled: bool = true
+var unlocked_synergies_enabled: bool = false
 
 # Active companions / totems: Array[Dictionary]
 var active_summons: Array[Dictionary] = []
@@ -169,7 +169,7 @@ func get_weapon_runtime_stats(piece_id: String) -> Dictionary:
 	return stats
 
 
-# --- Vampire Survivors Auto-Tick, DoTs & Summon Drivers ---
+# --- Timed Summons, Elemental DoTs & Status Drivers (Weapons trigger on Line Clears) ---
 
 func step_auto_tick(delta: float, enemies: Array[Dictionary], ctx: Dictionary) -> Array[Dictionary]:
 	var generated_events: Array[Dictionary] = []
@@ -177,19 +177,8 @@ func step_auto_tick(delta: float, enemies: Array[Dictionary], ctx: Dictionary) -
 		return generated_events
 
 	var speed_mult: float = float(ctx.get("attack_speed_mult", 1.0))
-	var cd_mult: float = float(ctx.get("cooldown_mult", 1.0))
 
-	# 1. Auto-fire equipped Tetromino Weapons
-	for piece_id in equipped_weapons.keys():
-		var st: Dictionary = equipped_weapons[piece_id]
-		st["cooldown"] = float(st["cooldown"]) - delta * speed_mult
-		if float(st["cooldown"]) <= 0.0:
-			var w_stats: Dictionary = get_weapon_runtime_stats(piece_id)
-			st["cooldown"] = maxf(0.24, float(w_stats["cooldown"]) * cd_mult)
-			var hits: Array[Dictionary] = fire_weapon(piece_id, enemies, ctx, 1.0)
-			generated_events.append_array(hits)
-
-	# 2. Tick Summon Companions / Totems
+	# 1. Tick Summon Companions / Totems
 	var minion_speed: float = float(ctx.get("minion_speed_mult", 1.0)) * speed_mult
 	for idx in range(active_summons.size() - 1, -1, -1):
 		var sum: Dictionary = active_summons[idx]
@@ -460,6 +449,8 @@ func _apply_element_and_check_synergy(
 
 	for existing_elem in active_elems.keys():
 		if int(existing_elem) == elem:
+			continue
+		if int(active_elems[existing_elem]) <= 0 or int(active_elems[elem]) <= 0:
 			continue
 		if int(active_elems[existing_elem]) < required_stacks and int(active_elems[elem]) < required_stacks:
 			continue
