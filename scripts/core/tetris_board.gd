@@ -25,7 +25,7 @@ const ARR_INTERVAL: float = 0.032
 
 @export var cell_size: int = 28
 @export var base_fall_interval: float = 0.85
-@export var well_bg_color: Color = Color(0.04, 0.03, 0.085, 0.58)
+@export var well_bg_color: Color = Color(0.04, 0.03, 0.085, 0.60)
 
 # Grid storage: grid[y][x] is either null or a Dictionary cell payload
 var grid: Array = []

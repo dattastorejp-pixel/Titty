@@ -46,7 +46,7 @@ theme_override_constants/margin_bottom = 6
 
 [node name="MainVBox" type="VBoxContainer" parent="RootMargin"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="TopBarPanel" type="PanelContainer" parent="RootMargin/MainVBox"]
 unique_name_in_owner = true
@@ -100,7 +100,7 @@ text = "LOG"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Touch: OFF"
+text = "TOUCH: OFF"
 
 [node name="HudMuteBtn" type="Button" parent="RootMargin/MainVBox/TopBarPanel/TopBarHBox"]
 unique_name_in_owner = true
@@ -113,13 +113,13 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 disabled = true
-text = "VICTORY AT W10"
+text = "VICTORY W10"
 
 [node name="PauseBtn" type="Button" parent="RootMargin/MainVBox/TopBarPanel/TopBarHBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "PAUSE [P]"
+text = "PAUSE"
 
 [node name="PlayAreaHBox" type="HBoxContainer" parent="RootMargin/MainVBox"]
 layout_mode = 2
@@ -280,45 +280,27 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 5
 
-[node name="CompactTrackerRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="CompactEnemyPanel" type="PanelContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/CompactTrackerRow"]
+[node name="ActionCountdownPanel" type="PanelContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.45
 
-[node name="EnemiesList" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/CompactTrackerRow/CompactEnemyPanel"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="ActionCountdownPanel" type="PanelContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/CompactTrackerRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(268, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.85
-
-[node name="ActionVBox" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/CompactTrackerRow/ActionCountdownPanel"]
+[node name="EncounterVBox" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/ActionCountdownPanel"]
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="ActionTopRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/CompactTrackerRow/ActionCountdownPanel/ActionVBox"]
+[node name="ActionTopRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/ActionCountdownPanel/EncounterVBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
-[node name="PieceCounterLabel" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/CompactTrackerRow/ActionCountdownPanel/ActionVBox/ActionTopRow"]
+[node name="PieceCounterLabel" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/ActionCountdownPanel/EncounterVBox/ActionTopRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
 theme_override_font_sizes/font_size = 13
-text = "MONSTER: 0 / 5 Pieces"
+text = "MONSTER ACTION: 0 / 5 Pieces"
 
-[node name="BossPhaseLabel" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/CompactTrackerRow/ActionCountdownPanel/ActionVBox/ActionTopRow"]
+[node name="BossPhaseLabel" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/ActionCountdownPanel/EncounterVBox/ActionTopRow"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -326,95 +308,35 @@ theme_override_colors/font_color = Color(1, 0.34902, 0.780392, 1)
 theme_override_font_sizes/font_size = 11
 text = "Phase I"
 
-[node name="PieceCounterBar" type="ProgressBar" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/CompactTrackerRow/ActionCountdownPanel/ActionVBox"]
+[node name="PieceCounterBar" type="ProgressBar" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/ActionCountdownPanel/EncounterVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 max_value = 5.0
 show_percentage = false
 
-[node name="ActionWarningLabel" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/CompactTrackerRow/ActionCountdownPanel/ActionVBox"]
+[node name="ActionWarningLabel" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/ActionCountdownPanel/EncounterVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.827451, 0.780392, 0.921569, 1)
-theme_override_font_sizes/font_size = 10
-text = "Enemy strikes after 5 pieces."
-clip_text = true
+theme_override_colors/font_color = Color(1, 0.658824, 0.72549, 1)
+theme_override_font_sizes/font_size = 11
+text = "INTENT: Strikes after 5 pieces"
+autowrap_mode = 3
 
-[node name="CenterInfoPanel" type="PanelContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn"]
+[node name="EnemiesList" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/ActionCountdownPanel/EncounterVBox"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 6
 
-[node name="BoardStatusBanner" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/CenterInfoPanel"]
+[node name="BoardStatusBanner" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/ActionCountdownPanel/EncounterVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.619608, 0.909804, 1, 1)
 theme_override_font_sizes/font_size = 11
-text = "Grid Clear • Tetrises & T-Spins Interrupt Enemies!"
+text = "TETRIS & T-SPINS INTERRUPT ENEMIES!"
 
-[node name="PlayfieldRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 8
-
-[node name="SidePiecesColumn" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow"]
-custom_minimum_size = Vector2(86, 0)
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="HoldPanel" type="PanelContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/SidePiecesColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="HoldVBox" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/HoldPanel"]
-layout_mode = 2
-theme_override_constants/separation = 3
-
-[node name="HoldTitle" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/HoldPanel/HoldVBox"]
-layout_mode = 2
-horizontal_alignment = 1
-theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
-theme_override_font_sizes/font_size = 11
-text = "HOLD [C]"
-
-[node name="HoldPreview" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/HoldPanel/HoldVBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(70, 52)
-layout_mode = 2
-
-[node name="NextPanel" type="PanelContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/SidePiecesColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="NextVBox" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/NextPanel"]
-layout_mode = 2
-theme_override_constants/separation = 3
-
-[node name="NextTitle" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/NextPanel/NextVBox"]
-layout_mode = 2
-horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.388235, 0.878431, 1, 1)
-theme_override_font_sizes/font_size = 11
-text = "NEXT"
-
-[node name="NextPreview" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/SidePiecesColumn/NextPanel/NextVBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(70, 208)
-layout_mode = 2
-
-[node name="ControlsHint" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/SidePiecesColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.658824, 0.611765, 0.788235, 1)
-theme_override_font_sizes/font_size = 10
-text = "Move: A/D ◀/▶
-Rot: W/X Z/Q
-Drop: S/Space
-Hold: C • Burst: E"
-autowrap_mode = 3
-
-[node name="BattleArenaStage" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow"]
+[node name="BattleArenaStage" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn"]
 unique_name_in_owner = true
 clip_contents = true
 layout_mode = 2
@@ -422,7 +344,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="BattleBackdrop" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/BattleArenaStage"]
+[node name="BattleBackdrop" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -432,7 +354,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BattleActorsLayer" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/BattleArenaStage"]
+[node name="BattleActorsLayer" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -442,7 +364,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="VFXLayer" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/BattleArenaStage"]
+[node name="VFXLayer" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -452,7 +374,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="PopupLayer" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/BattleArenaStage"]
+[node name="PopupLayer" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -462,17 +384,81 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BoardFrame" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/BattleArenaStage"]
+[node name="HoldNextContainer" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 78.0
+offset_bottom = 260.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="HoldPanel" type="PanelContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/HoldNextContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HoldVBox" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/HoldNextContainer/HoldPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="HoldTitle" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/HoldNextContainer/HoldPanel/HoldVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
+theme_override_font_sizes/font_size = 10
+text = "HOLD"
+
+[node name="HoldPreview" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/HoldNextContainer/HoldPanel/HoldVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 46)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NextPanel" type="PanelContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/HoldNextContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NextVBox" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/HoldNextContainer/NextPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="NextTitle" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/HoldNextContainer/NextPanel/NextVBox"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.388235, 0.878431, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "NEXT"
+
+[node name="NextPreview" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/HoldNextContainer/NextPanel/NextVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 176)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ControlsHint" type="Label" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/HoldNextContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.658824, 0.611765, 0.788235, 1)
+theme_override_font_sizes/font_size = 9
+text = "A/D ◀/▶ • W/Z Rot
+S/Spc Drop • C Hold"
+autowrap_mode = 3
+
+[node name="BoardFrame" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_right = 240.0
 offset_bottom = 480.0
 mouse_filter = 2
 
-[node name="BoardShakeHolder" type="Node2D" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/BattleArenaStage/BoardFrame"]
+[node name="BoardShakeHolder" type="Node2D" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/BoardFrame"]
 unique_name_in_owner = true
 
-[node name="TetrisBoard" type="Node2D" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/PlayfieldRow/BattleArenaStage/BoardFrame/BoardShakeHolder"]
+[node name="TetrisBoard" type="Node2D" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/BoardFrame/BoardShakeHolder"]
 unique_name_in_owner = true
 script = ExtResource("4_tetris_board")
 
@@ -480,55 +466,79 @@ script = ExtResource("4_tetris_board")
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
-[node name="TouchLeftBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+[node name="TouchLeftPad" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="DpadTopRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad"]
+layout_mode = 2
+alignment = 1
+
+[node name="TouchHoldBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad/DpadTopRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 42)
+custom_minimum_size = Vector2(54, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "HOLD"
+
+[node name="DpadBottomRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TouchLeftBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad/DpadBottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 36)
 layout_mode = 2
 text = "◀"
 
-[node name="TouchSoftBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+[node name="TouchSoftBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad/DpadBottomRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 42)
+custom_minimum_size = Vector2(48, 36)
 layout_mode = 2
 text = "▼"
 
-[node name="TouchRightBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+[node name="TouchRightBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad/DpadBottomRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 42)
+custom_minimum_size = Vector2(48, 36)
 layout_mode = 2
 text = "▶"
 
-[node name="TouchHardBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(60, 42)
+[node name="TouchCenterSpacer" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
 layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="TouchRightPad" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 6
+
+[node name="TouchHardBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchRightPad"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "DROP"
 
-[node name="TouchCcwBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+[node name="TouchCcwBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchRightPad"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 42)
 layout_mode = 2
 text = "↺"
 
-[node name="TouchCwBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+[node name="TouchCwBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchRightPad"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 42)
 layout_mode = 2
 text = "↻"
 
-[node name="TouchHoldBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+[node name="TouchBurstBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchRightPad"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 42)
+custom_minimum_size = Vector2(72, 42)
 layout_mode = 2
-text = "HOLD"
-
-[node name="TouchBurstBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(60, 42)
-layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "BURST"
 
 [node name="DrawerModalOverlay" type="ColorRect" parent="."]
