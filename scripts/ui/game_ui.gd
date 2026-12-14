@@ -483,6 +483,7 @@ func _init_hero_actor() -> void:
 	_hero_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_hero_sprite.position = Vector2(3.0, 10.0)
 	_hero_sprite.size = Vector2(72, 72)
+	_hero_sprite.pivot_offset = _hero_sprite.size * 0.5
 	_hero_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hero_actor_root.add_child(_hero_sprite)
 
@@ -632,6 +633,7 @@ func _sync_battle_actors() -> void:
 			tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tex.size = Vector2(sprite_sz, sprite_sz)
+			tex.pivot_offset = tex.size * 0.5
 			tex.position = Vector2(0.0, 8.0)
 			tex.texture = AssetRegistry.get_enemy_texture(str(enemy["id"]))
 			tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -697,6 +699,7 @@ func _sync_battle_actors() -> void:
 			s_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			s_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			s_tex.size = Vector2(34, 34)
+			s_tex.pivot_offset = s_tex.size * 0.5
 			s_tex.texture = _get_summon_texture(str(s["id"]))
 			s_tex.modulate = s.get("color", Color("#6cff9c"))
 			s_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -744,6 +747,9 @@ func _step_battle_actor_animations(delta: float) -> void:
 		var bob_y: float = sin(_anim_time * 3.2) * 3.0
 		_hero_lunge_offset = _hero_lunge_offset.lerp(Vector2.ZERO, minf(1.0, delta * 12.0))
 		_hero_actor_root.position = (hero_base + _hero_lunge_offset + Vector2(-39.0, -48.0 + bob_y)).round()
+		var hero_hit: float = clampf(_hero_hit_timer / 0.30, 0.0, 1.0)
+		var hero_breath: float = sin(_anim_time * 3.6) * 0.022
+		_hero_sprite.scale = Vector2(1.0 + hero_breath + hero_hit * 0.07, 1.0 + hero_breath - hero_hit * 0.13)
 		if _hero_hit_timer > 0.0:
 			_hero_hit_timer = maxf(0.0, _hero_hit_timer - delta)
 			_hero_sprite.modulate = Color("#ff6b84") if int(floor(_hero_hit_timer * 20.0)) % 2 == 0 else Color.WHITE
@@ -779,6 +785,13 @@ func _step_battle_actor_animations(delta: float) -> void:
 			ht = maxf(0.0, ht - delta)
 			info["hit_timer"] = ht
 			e_tex.modulate = Color.WHITE if int(floor(ht * 24.0)) % 2 == 0 else info["flash_col"]
+		var hit_weight: float = clampf(ht / 0.22, 0.0, 1.0)
+		var idle_breath: float = sin(_anim_time * 2.6 + phase) * 0.018
+		var boss_weight: float = 1.25 if int(info.get("tier", 0)) >= GameData.EnemyTier.BOSS else 1.0
+		e_tex.scale = Vector2(
+			1.0 + idle_breath + hit_weight * 0.09 * boss_weight,
+			1.0 + idle_breath - hit_weight * 0.14 * boss_weight
+		)
 		e_root.position = (Vector2(info["base_pos"]) + lunge + Vector2(-sz * 0.5, -sz * 0.5 - 8.0 + bob_y)).round()
 
 
