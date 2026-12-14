@@ -73,6 +73,7 @@ jobs:
       - name: Generate temporary debug keystore and configure Godot Android export
         env:
           GODOT_VERSION: ${{ steps.godot_ver.outputs.version }}
+          TEMPLATE_DIR: ${{ steps.godot_ver.outputs.template_dir }}
         run: |
           KEYSTORE_PATH="/tmp/android-debug.keystore"
           rm -f "${KEYSTORE_PATH}"
@@ -91,12 +92,19 @@ jobs:
           sed -i 's|^keystore/debug_user=.*|keystore/debug_user="androiddebugkey"|' export_presets.cfg
           sed -i 's|^keystore/debug_password=.*|keystore/debug_password="android"|' export_presets.cfg
 
-          SDK_PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Using JAVA_HOME=${JAVA_HOME}"
+          echo "Using SDK_PATH=${SDK_PATH}"
+          test -x "${JAVA_HOME}/bin/java"
+          test -x "${SDK_PATH}/platform-tools/adb"
+          ls -la "${SDK_PATH}/build-tools"
+          test -f "$HOME/.local/share/godot/export_templates/${TEMPLATE_DIR}/android_debug.apk"
+
           MINOR_VER="${GODOT_VERSION%%-*}"
           mkdir -p "$HOME/.config/godot"
           for SETTINGS_FILE in "editor_settings-4.tres" "editor_settings-${MINOR_VER}.tres"; do
             cat <<EOF > "$HOME/.config/godot/${SETTINGS_FILE}"
-          [godot_resource type="EditorSettings" format=3]
+          [gd_resource type="EditorSettings" format=3]
 
           [resource]
           export/android/android_sdk_path = "${SDK_PATH}"
@@ -114,7 +122,7 @@ jobs:
       - name: Export debug Android APK
         run: |
           mkdir -p build
-          /tmp/godot-bin/godot --headless --path . --export-debug "Android" build/TetrisEndlessDescent.apk
+          /tmp/godot-bin/godot --headless --verbose --path . --export-debug "Android" build/TetrisEndlessDescent.apk
           ls -lh build/TetrisEndlessDescent.apk
 
       - name: Upload TetrisEndlessDescent.apk artifact
