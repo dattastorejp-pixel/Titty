@@ -28,6 +28,7 @@ func _execute_all_tests() -> void:
 	_run_test("12. Save and load round-trip", _test_save_load)
 	_run_test("13. Prestige rebirth & Void Blessings", _test_prestige)
 	_run_test("14. Prestige checkpoint, reload, legacy saves & rapid confirm", _test_prestige_checkpoint_and_legacy_saves)
+	_run_test("15. Native high-density pixel asset dimensions", _test_high_density_asset_dimensions)
 
 	_restore_user_save()
 
@@ -104,6 +105,17 @@ func _free_harness(h: Dictionary) -> void:
 		if n != null:
 			remove_child(n)
 			n.free()
+
+
+func _test_high_density_asset_dimensions() -> void:
+	var hero: Texture2D = AssetRegistry.get_character_texture("ignis")
+	var standard_enemy: Texture2D = AssetRegistry.get_enemy_texture("slime")
+	var boss: Texture2D = AssetRegistry.get_enemy_texture("boss_abyssal_wyrm")
+	_assert_eq(hero.get_width(), 128, "Playable character art is rasterized at native 128px width")
+	_assert_eq(hero.get_height(), 128, "Playable character art is rasterized at native 128px height")
+	_assert_eq(standard_enemy.get_width(), 128, "Standard enemy art is rasterized at native 128px width")
+	_assert_eq(boss.get_width(), 256, "Boss art is rasterized at native 256px width")
+	_assert_eq(boss.get_height(), 256, "Boss art is rasterized at native 256px height")
 
 
 func _make_cell(piece_id: String = "L", elem: int = GameData.Element.NONE) -> Dictionary:
