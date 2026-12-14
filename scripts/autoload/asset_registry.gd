@@ -2,15 +2,15 @@ extends Node
 
 ## AssetRegistry Autoload
 ## Loads Cute Dark-Fantasy Pixel Art PNGs from res://assets/generated/... if available,
-## and generates crisp, expressive procedural pixel-art ImageTextures as immediate fallbacks
-## so the game runs cleanly out-of-the-box with zero missing asset errors.
+## and generates crisp, expressive procedural high-resolution pixel-art ImageTextures (128x128 & 256x256)
+## as immediate fallbacks so the game runs cleanly out-of-the-box with zero missing asset errors.
 
 const GENERATED_ROOT: String = "res://assets/generated"
 const OUTLINE_HEX: String = "#141020"
 
 var _cache: Dictionary = {}
 
-# Curated Cute Dark-Fantasy Pixel Art Palettes
+# Currated Cute Dark-Fantasy Pixel Art Palettes
 const PALETTES: Dictionary = {
 	"ignis": {
 		".": "", "o": "#141020", "k": "#2a162d", "r": "#8e1d36", "R": "#d93b3b",
@@ -99,6 +99,11 @@ const PALETTES: Dictionary = {
 	"syn_frozen_forest": {".": "", "o": "#141020", "g": "#2b8f5e", "G": "#70f5a3", "c": "#52deff", "w": "#e6fcff"},
 	"syn_wildfire": {".": "", "o": "#141020", "r": "#cf2936", "f": "#ff7b29", "g": "#52e373", "y": "#ffec66"},
 	"syn_shatter": {".": "", "o": "#141020", "b": "#2e65bd", "c": "#6eeeff", "y": "#ffe138", "w": "#ffffff"},
+	"projectiles": {
+		".": "", "o": "#141020", "r": "#d93b3b", "f": "#ff8329", "y": "#ffd447",
+		"b": "#2c68b8", "c": "#3ce6ff", "g": "#38c768", "G": "#96ff6b",
+		"p": "#8952d6", "P": "#b85cff", "w": "#ffffff"
+	},
 	"relics": {
 		".": "", "o": "#141020", "d": "#302840", "s": "#8d99b8", "S": "#d4deed",
 		"g": "#d19326", "G": "#ffe159", "r": "#e0364d", "f": "#ff812b",
@@ -118,7 +123,6 @@ const PALETTES: Dictionary = {
 
 
 func _ready() -> void:
-	# Pre-warm commonly accessed icons on startup for instant UI rendering
 	preload_core_assets()
 
 
@@ -129,6 +133,8 @@ func preload_core_assets() -> void:
 		get_weapon_texture(piece_id)
 	for elem_id in ["fire", "ice", "lightning", "nature"]:
 		get_element_texture(elem_id)
+		get_projectile_texture(elem_id)
+		get_impact_texture(elem_id)
 	for syn_id in ["plasma_explosion", "frozen_forest", "wildfire", "shatter"]:
 		get_synergy_texture(syn_id)
 
@@ -160,6 +166,20 @@ func get_synergy_texture(syn_id: String) -> Texture2D:
 	if not key.begins_with("syn_"):
 		key = "syn_" + key
 	return get_texture("synergies", key)
+
+
+func get_projectile_texture(elem_id: String) -> Texture2D:
+	var key: String = elem_id.to_lower()
+	if not key.begins_with("proj_"):
+		key = "proj_" + key
+	return get_texture("projectiles", key)
+
+
+func get_impact_texture(elem_id: String) -> Texture2D:
+	var key: String = elem_id.to_lower()
+	if not key.begins_with("impact_"):
+		key = "impact_" + key
+	return get_texture("projectiles", key)
 
 
 func get_relic_texture(relic_id: String) -> Texture2D:
@@ -196,7 +216,13 @@ func get_texture(category: String, id: String) -> Texture2D:
 			return loaded
 
 	var img: Image = _build_procedural_pixel_art(category, id)
-	var tex: ImageTexture = ImageTexture.create_from_image(img)
+	# Determine target source resolution: 256x256 for Elites, Mini-Bosses, and Bosses; 128x128 for others
+	var target_res: int = 128
+	if category == "enemies" and (id.begins_with("elite_") or id.begins_with("miniboss_") or id.begins_with("boss_")):
+		target_res = 256
+
+	var scaled_img: Image = _scale_nearest(img, target_res, target_res)
+	var tex: ImageTexture = ImageTexture.create_from_image(scaled_img)
 	_cache[cache_key] = tex
 	return tex
 
@@ -218,6 +244,10 @@ func get_asset_status_report() -> Array[Dictionary]:
 		"weapons": ["weapon_i", "weapon_o", "weapon_t", "weapon_l", "weapon_j", "weapon_s", "weapon_z"],
 		"elements": ["elem_fire", "elem_ice", "elem_lightning", "elem_nature"],
 		"synergies": ["syn_plasma_explosion", "syn_frozen_forest", "syn_wildfire", "syn_shatter"],
+		"projectiles": [
+			"proj_fire", "proj_ice", "proj_lightning", "proj_nature", "proj_arcane",
+			"impact_fire", "impact_ice", "impact_lightning", "impact_nature", "impact_arcane"
+		],
 		"relics": [
 			"relic_pyromaniacs_monocle", "relic_cinder_crown", "relic_brimstone_ledger", "relic_ember_heart",
 			"relic_metronome_sigil", "relic_cascade_joker", "relic_phantom_tetrad", "relic_tempo_prism",
@@ -285,6 +315,8 @@ func _build_procedural_pixel_art(category: String, id: String) -> Image:
 			return _build_element_image(id)
 		"synergies":
 			return _build_synergy_image(id)
+		"projectiles":
+			return _build_projectile_image(id)
 		"relics":
 			return _build_relic_image(id)
 		"tiles":
@@ -373,12 +405,11 @@ func _build_character_image(id: String) -> Image:
 				"................",
 				"................"
 			]
-	return _scale_nearest(_render_matrix(rows, id if PALETTES.has(id) else "oakhaven"), 32, 32)
+	return _render_matrix(rows, id if PALETTES.has(id) else "oakhaven")
 
 
 func _build_enemy_image(id: String) -> Image:
 	var rows: Array[String] = []
-	var target_sz: int = 24
 	match id:
 		"slime":
 			rows = [
@@ -514,7 +545,6 @@ func _build_enemy_image(id: String) -> Image:
 				"................"
 			]
 		"elite_warden":
-			target_sz = 32
 			rows = [
 				"..oo........oo..",
 				"..oaoooooooao...",
@@ -534,7 +564,6 @@ func _build_enemy_image(id: String) -> Image:
 				"................"
 			]
 		"elite_pyromancer":
-			target_sz = 32
 			rows = [
 				"....og.gg.go....",
 				"....oGGGGGGoo...",
@@ -554,7 +583,6 @@ func _build_enemy_image(id: String) -> Image:
 				"................"
 			]
 		"elite_chrono_mage":
-			target_sz = 32
 			rows = [
 				"....oooooooo....",
 				"...ogGGGGGGgo...",
@@ -574,7 +602,6 @@ func _build_enemy_image(id: String) -> Image:
 				"................"
 			]
 		"miniboss_lich_lord":
-			target_sz = 32
 			rows = [
 				"...oy.oyyo.yo...",
 				"...oyyyyyyyyo...",
@@ -594,7 +621,6 @@ func _build_enemy_image(id: String) -> Image:
 				"................"
 			]
 		"miniboss_iron_colossus":
-			target_sz = 32
 			rows = [
 				"...oooooooooo...",
 				"..ohhhhhhhhhho..",
@@ -614,7 +640,6 @@ func _build_enemy_image(id: String) -> Image:
 				"................"
 			]
 		"boss_abyssal_wyrm":
-			target_sz = 32
 			rows = [
 				"oo..og.gg.go..oo",
 				"odoorRRRRRRroodo",
@@ -634,7 +659,6 @@ func _build_enemy_image(id: String) -> Image:
 				"................"
 			]
 		_: # boss_void_architect
-			target_sz = 32
 			rows = [
 				"..oc.oo..oo.mc..",
 				".ocooPPPPPPoomo.",
@@ -653,7 +677,7 @@ func _build_enemy_image(id: String) -> Image:
 				"................",
 				"................"
 			]
-	return _scale_nearest(_render_matrix(rows, id if PALETTES.has(id) else "slime"), target_sz, target_sz)
+	return _render_matrix(rows, id if PALETTES.has(id) else "slime")
 
 
 func _build_weapon_image(id: String) -> Image:
@@ -706,7 +730,7 @@ func _build_weapon_image(id: String) -> Image:
 				".opppPwwwwPpppo.",
 				"..oooopPPpoooo..",
 				".....opPPpo.....",
-				"....oPppppPo....",
+				"    oPppppPo    ",
 				"...ocooPPooco...",
 				"...oo..PP..oo...",
 				"......oPPo......",
@@ -759,14 +783,14 @@ func _build_weapon_image(id: String) -> Image:
 				"......oooooo....",
 				".....oGGGGGGoo..",
 				"....oGggggggGgo.",
-				"....oGggpgggGgo.",
-				".....oooGgggoo..",
-				"...oooooGggo....",
-				"..oGGGGGGggo....",
-				".oGggpgggGgo....",
-				".oGggggggGgo....",
-				"..ooGGGGGGoo....",
-				"....oooooo......",
+				"    oGggpgggGg  ",
+				"     oooGgggoo  ",
+				"   oooooGggo    ",
+				"  oGGGGGGggo    ",
+				" .oGggpgggGgo   ",
+				" .oGggggggGgo   ",
+				"  ..ooGGGGGGoo  ",
+				"    oooooo      ",
 				"................",
 				"................",
 				"................",
@@ -778,15 +802,15 @@ func _build_weapon_image(id: String) -> Image:
 				"..oooooooo......",
 				".oYYYYYYYYo.....",
 				".oyyyyyYYyo.....",
-				"....oooyYYo.....",
-				".....oyYYyo.....",
-				"....oyYYyooo....",
-				"...oyYYyyyyyo...",
-				"...oYYYYYYYYo...",
-				"....oooooyYYo...",
-				"........ocYYo...",
-				"........owwo....",
-				".........oo.....",
+				"    oooyYYo     ",
+				"     oyYYyo     ",
+				"    oyYYyooo    ",
+				"   oyYYyyyyyo   ",
+				"   oYYYYYYYYo   ",
+				"    oooooyYYo   ",
+				"        ocYYo   ",
+				"        owwo    ",
+				"         oo     ",
 				"................",
 				"................",
 				"................",
@@ -803,14 +827,14 @@ func _build_element_image(id: String) -> Image:
 				".......oo.......",
 				"......offo......",
 				".....offyo......",
-				"....ofrfyyo.....",
-				"...orrrfyyfo....",
-				"..orrrffywffo...",
-				"..orrrfywwffo...",
-				"..orrrfyyffro...",
-				"...orrrffffro...",
-				"....orrrrrro....",
-				".....oooooo.....",
+				"    ofrfyyo     ",
+				"   orrrfyyfo    ",
+				"  orrrffywffo   ",
+				"  orrrfywwffo   ",
+				"  orrrfyyffro   ",
+				"   orrrffffro   ",
+				"    orrrrrro    ",
+				"     oooooo     ",
 				"................",
 				"................",
 				"................",
@@ -820,16 +844,16 @@ func _build_element_image(id: String) -> Image:
 		"elem_ice":
 			rows = [
 				".......oo.......",
-				"...oo.occo.oo...",
-				"...ocowwwcoco...",
-				"....oocccooc....",
-				"..ooccwwwwccoo..",
-				".occcwbbbbwccco.",
-				"..ooccwwwwccoo..",
-				"....oocccooc....",
-				"...ocowwwcoco...",
-				"...oo.occo.oo...",
-				".......oo.......",
+				"   oo.occo.oo   ",
+				"   ocowwwcoco   ",
+				"    oocccooc    ",
+				"  ooccwwwwccoo  ",
+				" .occcwbbbbwcc  ",
+				"  ooccwwwwccoo  ",
+				"    oocccooc    ",
+				"   ocowwwcoco   ",
+				"   oo.occo.oo   ",
+				"       oo       ",
 				"................",
 				"................",
 				"................",
@@ -838,17 +862,17 @@ func _build_element_image(id: String) -> Image:
 			]
 		"elem_lightning":
 			rows = [
-				"......oooooo....",
-				".....oYYYYYYo...",
-				"....oyYYwYYo....",
-				"...oyYYwYYo.....",
-				"..oYYYYYYYYYo...",
-				"..obbbbyYYbo....",
-				"......oyYYo.....",
-				".....oyYYo......",
-				"....oyYYo.......",
-				"...owwYo........",
-				"...ooo..........",
+				"      oooooo    ",
+				"     oYYYYYYo   ",
+				"    oyYYwYYo    ",
+				"   oyYYwYYo     ",
+				"  oYYYYYYYYYo   ",
+				"  obbbbyYYbo    ",
+				"      oyYYo     ",
+				"     oyYYo      ",
+				"    oyYYo       ",
+				"   owwYo        ",
+				"   ooo          ",
 				"................",
 				"................",
 				"................",
@@ -857,17 +881,17 @@ func _build_element_image(id: String) -> Image:
 			]
 		_: # elem_nature
 			rows = [
-				".......ooooo....",
-				".....ooGGGGGo...",
-				"....oGGwwwwGGo..",
-				"...oGGggGggGGo..",
-				"..oGGggGgGgGGo..",
-				"..odggGgggGddo..",
-				"..odggggggddo...",
-				"...odddddddo....",
-				"....oddooo......",
-				"...oddo.........",
-				"...ooo..........",
+				"       ooooo    ",
+				"     ooGGGGGo   ",
+				"    oGGwwwwGGo  ",
+				"   oGGggGggGGo  ",
+				"  oGGggGgGgGGo  ",
+				"  odggGgggGddo  ",
+				"  odggggggddo   ",
+				"   odddddddo    ",
+				"    oddooo      ",
+				"   oddo         ",
+				"   ooo          ",
 				"................",
 				"................",
 				"................",
@@ -882,16 +906,16 @@ func _build_synergy_image(id: String) -> Image:
 	match id:
 		"syn_plasma_explosion":
 			rows = [
-				"..oo........oo..",
-				".oMMoo.oo.ooyyo.",
-				"..oMMmoffomyyo..",
-				"..ooMmfwwfmyoo..",
-				".oyyfwwwwwwfyyo.",
-				".offmwwwwwwmffo.",
-				"..ooMmfwwfmMoo..",
-				"..oyyomffomMMo..",
-				".oyyoo.oo.ooMMo.",
-				"..oo........oo..",
+				"  oo        oo  ",
+				" oMMoo.oo.ooyy  ",
+				"  oMMmoffomyyo  ",
+				"  ooMmfwwfmyoo  ",
+				" oyyfwwwwwwfyy  ",
+				" offmwwwwwwmff  ",
+				"  ooMmfwwfmMoo  ",
+				"  oyyomffomMMo  ",
+				" oyyoo.oo.ooMM  ",
+				"  oo        oo  ",
 				"................",
 				"................",
 				"................",
@@ -901,18 +925,18 @@ func _build_synergy_image(id: String) -> Image:
 			]
 		"syn_frozen_forest":
 			rows = [
-				".......oo.......",
-				"......oGGo......",
-				".....oGccGo.....",
-				"....oGcwwcGo....",
-				"...oGGccccGGo...",
-				"..oGccwwwwccGo..",
-				"...ooGccccGoo...",
-				"..oGGgwwwwgGGo..",
-				".oGggccccccggGo.",
-				"..oooooGGooooo..",
-				"......oggo......",
-				"......oooo......",
+				"       oo       ",
+				"      oGGo      ",
+				"     oGccGo     ",
+				"    oGcwwcGo    ",
+				"   oGGccccGGo   ",
+				"  oGccwwwwccGo  ",
+				"   ooGccccGoo   ",
+				"  oGGgwwwwgGGo  ",
+				" .oGggccccccgg  ",
+				"  oooooGGooo    ",
+				"      oggo      ",
+				"      oooo      ",
 				"................",
 				"................",
 				"................",
@@ -920,16 +944,16 @@ func _build_synergy_image(id: String) -> Image:
 			]
 		"syn_wildfire":
 			rows = [
-				".....oo..oo.....",
-				"....offoogg.....",
-				"...ofrfoogGo....",
-				"..orfyyofgGgo...",
-				"..orfyyggGGgo...",
-				".orrfyyggGgggo..",
-				"..orrffgggggo...",
-				"...orrrffggo....",
-				"....orrrrro.....",
-				".....ooooo......",
+				"     oo  oo     ",
+				"    offoogg     ",
+				"   ofrfoogGo    ",
+				"  orfyyofgGgo   ",
+				"  orfyyggGGgo   ",
+				" orrfyyggGgggo  ",
+				"  orrffgggggo   ",
+				"   orrrffggo    ",
+				"    orrrrro     ",
+				"     ooooo      ",
 				"................",
 				"................",
 				"................",
@@ -939,16 +963,16 @@ func _build_synergy_image(id: String) -> Image:
 			]
 		_: # syn_shatter
 			rows = [
-				"......oooo......",
-				"....oowwwwoo....",
-				"...occcyyccco...",
-				"..ocbcywwycbco..",
-				"..obcoyyyoocbo..",
-				"..ocboyyyoobco..",
-				"...occowwocco...",
-				"....oocyycoo....",
-				".....ocyyco.....",
-				"......oooo......",
+				"      oooo      ",
+				"    oowwwwoo    ",
+				"   occcyyccco   ",
+				"  ocbcywwycbco  ",
+				"  obcoyyyoocbo  ",
+				"  ocboyyyoobco  ",
+				"   occowwocco   ",
+				"    oocyycoo    ",
+				"     ocyyco     ",
+				"      oooo      ",
 				"................",
 				"................",
 				"................",
@@ -959,21 +983,122 @@ func _build_synergy_image(id: String) -> Image:
 	return _render_matrix(rows, id if PALETTES.has(id) else "syn_plasma_explosion")
 
 
+func _build_projectile_image(id: String) -> Image:
+	var rows: Array[String] = []
+	match id:
+		"proj_fire", "impact_fire":
+			rows = [
+				"     oooo     ",
+				"   orffffro   ",
+				"  orffwwffro  ",
+				" orrfwffwffro ",
+				" orrfywwyffro ",
+				"  orffwwffro  ",
+				"   orffffro   ",
+				"     oooo     ",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................"
+			]
+		"proj_ice", "impact_ice":
+			rows = [
+				"     oooo     ",
+				"   obccombo   ",
+				"  obcwccwbbo  ",
+				" obccwccwccbo ",
+				" obcwccccwbbo ",
+				"  obcwccwbbo  ",
+				"   obccombo   ",
+				"     oooo     ",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................"
+			]
+		"proj_lightning", "impact_lightning":
+			rows = [
+				"     oooo     ",
+				"   oYYYYYYo   ",
+				"  oYYwwYYwbo  ",
+				" oYYwYYYYwbyo ",
+				" oYYwwYYYYwyo ",
+				"  oYYwYYwbyo  ",
+				"   oYYYYYYo   ",
+				"     oooo     ",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................"
+			]
+		"proj_nature", "impact_nature":
+			rows = [
+				"     oooo     ",
+				"   oGGGGGo    ",
+				"  oGGwwGGGo   ",
+				" oGGgGgGgGGgo ",
+				" oGGgGGgGgGgo ",
+				"  oGGwwGGGo   ",
+				"   oGGGGGo    ",
+				"     oooo     ",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................"
+			]
+		_: # proj_arcane / impact_arcane
+			rows = [
+				"     oooo     ",
+				"   oPPPPPo    ",
+				"  oPPwwPPPo   ",
+				" oPPpPpPpPPpo ",
+				" oPPpPPpPpPpo ",
+				"  oPPwwPPPo   ",
+				"   oPPPPPo    ",
+				"     oooo     ",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................",
+				"................"
+			]
+	return _render_matrix(rows, "projectiles")
+
+
 func _build_relic_image(id: String) -> Image:
 	var rows: Array[String] = []
 	if "monocle" in id or "prism" in id:
 		rows = [
-			"....oooooooo....",
-			"...ogGGGGGGgo...",
-			"..ogGrrrrrrGgo..",
-			"..ogGrwrrrwGgo..",
-			"..ogGrrrrrrGgo..",
-			"...ogGGGGGGgo...",
-			"....oooogooo....",
-			".......og.......",
-			".......og.......",
-			"......oggo......",
-			"......oooo......",
+			"    oooooooo    ",
+			"   ogGGGGGGgo   ",
+			"  ogGrrrrrrGgo  ",
+			"  ogGrwrrrwGgo  ",
+			"  ogGrrrrrrGgo  ",
+			"   ogGGGGGGgo   ",
+			"    oooogooo    ",
+			"       og       ",
+			"       og       ",
+			"      oggo      ",
+			"      oooo      ",
 			"................",
 			"................",
 			"................",
@@ -982,14 +1107,14 @@ func _build_relic_image(id: String) -> Image:
 		]
 	elif "crown" in id:
 		rows = [
-			"..oo...oo...oo..",
-			".offo.offo.offo.",
-			".oGfo.oGfo.oGfo.",
-			".oGGooGGGGooGGo.",
-			".oGssGssssGssGo.",
-			".oGrrrrrrrrrrGo.",
-			".oGGGGGGGGGGGGo.",
-			"..oooooooooooo..",
+			"  oo...oo...oo  ",
+			" offo.offo.offo ",
+			" oGfo.oGfo.oGfo ",
+			" oGGooGGGGooGGo ",
+			" oGssGssssGssGo ",
+			" oGrrrrrrrrrrGo ",
+			" oGGGGGGGGGGGGo ",
+			"  oooooooooooo  ",
 			"................",
 			"................",
 			"................",
@@ -1001,15 +1126,15 @@ func _build_relic_image(id: String) -> Image:
 		]
 	elif "ledger" in id or "blueprint" in id or "pact" in id:
 		rows = [
-			"...oooooooooo...",
-			"..ogGrrrrrrGgo..",
-			"..ogGrwGGwrGgo..",
-			"..ogGrrrrrrGgo..",
-			"..ogGrGrrGrGgo..",
-			"..ogGrrrrrrGgo..",
-			"..ogGrrrrrrGgo..",
-			"..odGGGGGGGGdo..",
-			"...oooooooooo...",
+			"   oooooooooo   ",
+			"  ogGrrrrrrGgo  ",
+			"  ogGrwGGwrGgo  ",
+			"  ogGrrrrrrGgo  ",
+			"  ogGrGrrGrGgo  ",
+			"  ogGrrrrrrGgo  ",
+			"  ogGrrrrrrGgo  ",
+			"  odGGGGGGGGdo  ",
+			"   oooooooooo   ",
 			"................",
 			"................",
 			"................",
@@ -1020,15 +1145,15 @@ func _build_relic_image(id: String) -> Image:
 		]
 	elif "heart" in id or "locket" in id:
 		rows = [
-			"..oooo..oooo....",
-			".orrrroorrrro...",
-			".orwrrffrrfpo...",
-			".orrffffffrro...",
-			"..orrffffrro....",
-			"...orrffrro.....",
-			"....orrrro......",
-			".....orro.......",
-			"......oo........",
+			"  oooo  oooo    ",
+			" orrrroorrrro   ",
+			" orwrrffrrfpo   ",
+			" orrffffffrro   ",
+			"  orrffffrro    ",
+			"   orrffrro     ",
+			"    orrrro      ",
+			"     orro       ",
+			"      oo        ",
 			"................",
 			"................",
 			"................",
@@ -1039,15 +1164,15 @@ func _build_relic_image(id: String) -> Image:
 		]
 	elif "phylactery" in id or "bell" in id:
 		rows = [
-			"......oooo......",
-			".....ogGGgo.....",
-			"....oSSSSSSo....",
-			"...oSdeeeedSo...",
-			"...oSdewwedSo...",
-			"...oSdeeeedSo...",
-			"...oSddddddSo...",
-			"....ogGGGGgo....",
-			".....oooooo.....",
+			"      oooo      ",
+			"     ogGGgo     ",
+			"    oSSSSSSo    ",
+			"   oSdeeeedSo   ",
+			"   oSdewwedSo   ",
+			"   oSdeeeedSo   ",
+			"   oSddddddSo   ",
+			"    ogGGGGgo    ",
+			"     oooooo     ",
 			"................",
 			"................",
 			"................",
@@ -1058,14 +1183,14 @@ func _build_relic_image(id: String) -> Image:
 		]
 	elif "joker" in id or "multiplier" in id:
 		rows = [
-			"..oo..oooo..oo..",
-			".occooGGGGoommo.",
-			".occocccccmmo...",
-			"..oocwcmmwmo....",
-			"...occcccccmo...",
-			"...occmmmmmmmo..",
-			"....oocccmmmo...",
-			".....ooooooo....",
+			"  oo  oooo  oo  ",
+			" occooGGGGoommo ",
+			" occocccccmmo   ",
+			"  oocwcmmwmo    ",
+			"   occcccccmo   ",
+			"   occmmmmmmmo  ",
+			"    oocccmmmo   ",
+			"     ooooooo    ",
 			"................",
 			"................",
 			"................",
@@ -1076,19 +1201,18 @@ func _build_relic_image(id: String) -> Image:
 			"................"
 		]
 	else:
-		# Generic arcane rune relic medallion (seeded variation by id hash)
 		var h: int = abs(id.hash()) % 4
 		var accent: String = ["c", "f", "e", "p"][h]
 		rows = [
-			".....oooooo.....",
-			"...oogGGGGgoo...",
-			"..ogGddddddGgo..",
-			"..ogd" + accent + accent + accent + accent + "dGgo..",
-			"..ogd" + accent + "ww" + accent + "dGgo..",
-			"..ogd" + accent + accent + accent + accent + "dGgo..",
-			"..ogGddddddGgo..",
-			"...oogGGGGgoo...",
-			".....oooooo.....",
+			"     oooooo     ",
+			"   oogGGGGgoo   ",
+			"  ogGddddddGgo  ",
+			"  ogd" + accent + accent + accent + accent + "dGgo  ",
+			"  ogd" + accent + "ww" + accent + "dGgo  ",
+			"  ogd" + accent + accent + accent + accent + "dGgo  ",
+			"  ogGddddddGgo  ",
+			"   oogGGGGgoo   ",
+			"     oooooo     ",
 			"................",
 			"................",
 			"................",
@@ -1244,15 +1368,15 @@ func _build_ui_image(id: String) -> Image:
 	match id:
 		"icon_gold":
 			rows = [
-				"....oooooooo....",
-				"..oogGGGGGGgoo..",
-				".ogGGGwwwwGGGgo.",
-				".ogGGgGGGGgGGgo.",
-				".ogGGgGGGGgGGgo.",
-				".ogGGgGGGGgGGgo.",
-				".ogGGgGGGGgGGgo.",
-				"..oogGGGGGGgoo..",
-				"....oooooooo....",
+				"    oooooooo    ",
+				"  oogGGGGGGgoo  ",
+				" ogGGGwwwwGGGgo ",
+				" ogGGgGGGGgGGgo ",
+				" ogGGgGGGGgGGgo ",
+				" ogGGgGGGGgGGgo ",
+				" ogGGgGGGGgGGgo ",
+				"  oogGGGGGGgoo  ",
+				"    oooooooo    ",
 				"................",
 				"................",
 				"................",
@@ -1263,15 +1387,15 @@ func _build_ui_image(id: String) -> Image:
 			]
 		"icon_research":
 			rows = [
-				".....oooooo.....",
-				".....oSSSSo.....",
-				"......oCCo......",
-				".....ocCCco.....",
-				"...oocCCCCcoo...",
-				"..ocCwwwwwwCco..",
-				"..ocCCCCCCCCco..",
-				"..oCCCCCCCCCCo..",
-				"...oooooooooo...",
+				"     oooooo     ",
+				"     oSSSSo     ",
+				"      oCCo      ",
+				"     ocCCco     ",
+				"   oocCCCCcoo   ",
+				"  ocCwwwwwwCco  ",
+				"  ocCCCCCCCCco  ",
+				"  oCCCCCCCCCCo  ",
+				"   oooooooooo   ",
 				"................",
 				"................",
 				"................",
@@ -1282,16 +1406,16 @@ func _build_ui_image(id: String) -> Image:
 			]
 		"icon_prestige":
 			rows = [
-				".......oo.......",
-				"......ommo......",
-				".....omwwmo.....",
-				"....ompwwpmo....",
-				"...omppmmppmo...",
-				"...omppppppmo...",
-				"....omppppmo....",
-				".....omppmo.....",
-				"......ommo......",
-				".......oo.......",
+				"       oo       ",
+				"      ommo      ",
+				"     omwwmo     ",
+				"    ompwwpmo    ",
+				"   omppmmppmo   ",
+				"   omppppppmo   ",
+				"    omppppmo    ",
+				"     omppmo     ",
+				"      ommo      ",
+				"       oo       ",
 				"................",
 				"................",
 				"................",
@@ -1301,15 +1425,15 @@ func _build_ui_image(id: String) -> Image:
 			]
 		"icon_heart":
 			rows = [
-				"..oooo..oooo....",
-				".orRRroorRRro...",
-				".orwRRRRRRRro...",
-				".orRRRRRRRRro...",
-				"..orRRRRRRro....",
-				"...orRRRRro.....",
-				"....orRRro......",
-				".....orro.......",
-				"......oo........",
+				"  oooo  oooo    ",
+				" orRRroorRRro   ",
+				" orwRRRRRRRro   ",
+				" orRRRRRRRRro   ",
+				"  ororRRRRro    ",
+				"   orRRRRro     ",
+				"    orRRro      ",
+				"     orro       ",
+				"      oo        ",
 				"................",
 				"................",
 				"................",
@@ -1320,16 +1444,16 @@ func _build_ui_image(id: String) -> Image:
 			]
 		"icon_shield":
 			rows = [
-				"..oooooooooooo..",
-				".oSSSSSSSSSSSSo.",
-				".oSccccGGccccSo.",
-				".oSccccGGccccSo.",
-				".oSssssssssssSo.",
-				"..oSssssssssSo..",
-				"...oSssssssSo...",
-				"....oSssssSo....",
-				".....oSssSo.....",
-				"......oooo......",
+				"  oooooooooooo  ",
+				" oSSSSSSSSSSSSo ",
+				" oSccccGGccccSo ",
+				" oSccccGGccccSo ",
+				" oSssssssssssSo ",
+				"  oSssssssssSo  ",
+				"   oSssssssSo   ",
+				"    oSssssSo    ",
+				"     oSssSo     ",
+				"      oooo      ",
 				"................",
 				"................",
 				"................",
@@ -1339,13 +1463,13 @@ func _build_ui_image(id: String) -> Image:
 			]
 		"icon_crown":
 			rows = [
-				".oo....oo....oo.",
+				" oo    oo    oo ",
 				"oGGo..oGGo..oGGo",
 				"oGGooogGGgooogGo",
 				"oGGGGGGGGGGGGGGo",
 				"oGGrrGGGGGGrrGGo",
 				"oGGGGGGGGGGGGGGo",
-				".oooooooooooooo.",
+				" oooooooooooooo ",
 				"................",
 				"................",
 				"................",
@@ -1358,15 +1482,15 @@ func _build_ui_image(id: String) -> Image:
 			]
 		_: # icon_skull
 			rows = [
-				"....oooooooo....",
-				"...obbbbbbbbo...",
-				"..obbbbbbbbbbo..",
-				"..obbpoobbpbbbo.",
-				"..obbpoobbpbbbo.",
-				"..obbbboobbbbo..",
-				"...obbbbbbbbo...",
-				"....obobobbo....",
-				"....oooooooo....",
+				"    oooooooo    ",
+				"   obbbbbbbbo   ",
+				"  obbbbbbbbbbo  ",
+				"  obbpoobbpbbbo ",
+				"  obbpoobbpbbbo ",
+				"  obbbboobbbbo  ",
+				"   obbbbbbbbo   ",
+				"    obobobbo    ",
+				"    oooooooo    ",
 				"................",
 				"................",
 				"................",
