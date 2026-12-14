@@ -10,7 +10,10 @@ var _had_existing_save: bool = false
 func _ready() -> void:
 	SfxSynth.set_muted(true)
 	_backup_user_save()
+	_execute_all_tests.call_deferred()
 
+
+func _execute_all_tests() -> void:
 	_run_test("1. Board line clearing & no-clear signal", _test_board_line_clearing)
 	_run_test("2. T-Spin detection", _test_t_spin_detection)
 	_run_test("3. Piece collision & SRS rotation", _test_piece_collision_and_rotation)
@@ -24,6 +27,7 @@ func _ready() -> void:
 	_run_test("11. Meta upgrades & multipliers", _test_meta_upgrades)
 	_run_test("12. Save and load round-trip", _test_save_load)
 	_run_test("13. Prestige rebirth & Void Blessings", _test_prestige)
+	_run_test("14. Prestige checkpoint, reload, legacy saves & rapid confirm", _test_prestige_checkpoint_and_legacy_saves)
 
 	_restore_user_save()
 
@@ -687,25 +691,146 @@ func _test_save_load() -> void:
 
 func _test_prestige() -> void:
 	SaveManager.reset_to_defaults()
+	# 1. Below Wave 5 cannot rebirth
 	SaveManager.highest_wave_reached = 3
 	_assert_eq(SaveManager.can_prestige(), false, "Cannot prestige before reaching Wave 5")
+	_assert_eq(SaveManager.get_prestige_status()["reason"], "below_wave_5", "Below Wave 5 status explains Wave 5 required")
 
+	# Wave 5 with tiny gold yields 0 shards -> cannot rebirth yet, reason = need_more_progression
+	SaveManager.highest_wave_reached = 5
+	SaveManager.lifetime_gold = BigNumber.from_float(10.0)
+	_assert_eq(SaveManager.can_prestige(), false, "Wave 5 with 0 pending shards cannot rebirth")
+	_assert_eq(SaveManager.get_prestige_status()["reason"], "need_more_progression", "Wave 5 with 0 shards reports need_more_progression")
+
+	# 2 & 3. Reaching Wave 5+ with progression grants exact Void Shards
 	SaveManager.highest_wave_reached = 12
 	SaveManager.lifetime_gold = BigNumber.from_float(10000.0)
+	SaveManager.lifetime_damage = BigNumber.from_float(50000.0)
+	SaveManager.total_runs = 3
+	SaveManager.total_kills = 95
+	SaveManager.highest_ascension_unlocked = 1
+	SaveManager.gold = BigNumber.from_float(1000.0)
+	SaveManager.unlock_character("vex")
 	SaveManager.research_points = BigNumber.from_float(40.0)
 	SaveManager.unlock_research_node("unlock_synergies")
-	SaveManager.gold = BigNumber.from_float(500.0)
 	SaveManager.upgrade_meta_attribute("attack")
 
 	_assert_true(SaveManager.can_prestige(), "Can prestige after reaching Wave 12")
 	var pending: BigNumber = SaveManager.calculate_pending_void_shards()
 	_assert_true(pending.gte(BigNumber.one()), "Pending Void Shards >= 1")
+	_assert_eq(SaveManager.get_prestige_status()["reason"], "eligible", "Eligible status reported")
 
 	var gained: BigNumber = SaveManager.perform_prestige_rebirth()
 	_assert_true(gained.eq(pending), "perform_prestige_rebirth awards calculated Void Shards")
+	_assert_true(SaveManager.void_shards.eq(pending), "void_shards updated with granted reward")
 	_assert_eq(SaveManager.prestige_count, 1, "Prestige count increments to 1")
+
+	# 9 & 10. Reset vs preserved state
 	_assert_eq(SaveManager.get_attribute_level("attack"), 0, "Prestige resets meta attributes")
+	_assert_true(SaveManager.research_points.is_zero(), "Prestige resets Research Points to 0")
+	_assert_true(SaveManager.gold.eq(BigNumber.from_float(100.0 + 150.0)), "Starting gold follows 100 + prestige_count * 150")
 	_assert_true(SaveManager.has_research("unlock_synergies"), "Prestige preserves unlocked research")
+	_assert_true(SaveManager.is_character_unlocked("vex"), "Prestige preserves unlocked characters")
+	_assert_eq(SaveManager.highest_ascension_unlocked, 1, "Prestige preserves Ascension unlocks")
+	_assert_eq(SaveManager.highest_wave_reached, 12, "Prestige preserves highest_wave_reached")
+	_assert_true(SaveManager.lifetime_gold.eq(BigNumber.from_float(10000.0)), "Prestige preserves lifetime_gold")
+	_assert_true(SaveManager.lifetime_damage.eq(BigNumber.from_float(50000.0)), "Prestige preserves lifetime_damage")
+	_assert_eq(SaveManager.total_runs, 3, "Prestige preserves total_runs")
+	_assert_eq(SaveManager.total_kills, 95, "Prestige preserves total_kills")
+
+	# 4. Immediate repeat rebirth without new progression grants zero additional shards
+	_assert_eq(SaveManager.can_prestige(), false, "Cannot immediately rebirth again without new progression")
+	_assert_true(SaveManager.calculate_pending_void_shards().is_zero(), "Pending shards drop to 0 after rebirth")
+	_assert_eq(SaveManager.get_prestige_status()["reason"], "need_more_progression", "Post-rebirth status reports need_more_progression")
+	var repeat_gain: BigNumber = SaveManager.perform_prestige_rebirth()
+	_assert_true(repeat_gain.is_zero(), "Second immediate rebirth grants 0 shards")
+	_assert_eq(SaveManager.prestige_count, 1, "Prestige count stays 1 on blocked repeat rebirth")
+
+	# Purchasing Meta Attribute with rebirth starting gold alone does NOT allow free rebirth
+	_assert_true(SaveManager.upgrade_meta_attribute("attack"), "Can spend starting gold on meta attribute")
+	_assert_eq(SaveManager.can_prestige(), false, "Menu attribute upgrade without new run progress grants 0 shards")
 
 	_assert_true(SaveManager.upgrade_prestige_blessing("void_might"), "Can spend Void Shards on Void Might blessing")
 	_assert_eq(SaveManager.get_prestige_blessing_level("void_might"), 1, "Void Might blessing level increments")
+
+
+func _test_prestige_checkpoint_and_legacy_saves() -> void:
+	# 5. Reloading the game does not allow the same reward to be claimed again
+	var shards_before_reload: BigNumber = SaveManager.void_shards.duplicate_bn()
+	var blessings_before: int = SaveManager.get_prestige_blessing_level("void_might")
+	SaveManager.reset_to_defaults()
+	SaveManager.load_game()
+	_assert_true(SaveManager.void_shards.eq(shards_before_reload), "Reload preserves remaining void_shards")
+	_assert_eq(SaveManager.get_prestige_blessing_level("void_might"), blessings_before, "Reload preserves Prestige Blessings")
+	_assert_eq(SaveManager.prestige_count, 1, "Reload preserves prestige_count")
+	_assert_eq(SaveManager.can_prestige(), false, "Reloading does not re-enable previous rebirth reward")
+	_assert_true(SaveManager.perform_prestige_rebirth().is_zero(), "Rebirth after reload grants 0 without new progression")
+
+	# 6. New progression after rebirth generates another legitimate reward
+	SaveManager.record_run_result(18, 45, BigNumber.from_float(40000.0), BigNumber.from_float(60.0), BigNumber.from_float(200000.0), BigNumber.from_float(50000.0), true)
+	_assert_true(SaveManager.can_prestige(), "New progression after rebirth unlocks a new reward")
+	var second_pending: BigNumber = SaveManager.calculate_pending_void_shards()
+	_assert_true(second_pending.gte(BigNumber.one()), "Second rebirth pending >= 1")
+
+	# 7. Rapid / repeated confirmation clicks in MainMenu cannot duplicate rewards
+	var menu_scene: PackedScene = load("res://scenes/main_menu.tscn")
+	var menu: Control = menu_scene.instantiate()
+	get_tree().root.add_child(menu)
+	menu._populate_prestige_tab()
+	_assert_eq(menu.perform_rebirth_btn.disabled, false, "MainMenu button enabled when eligible")
+	menu._on_perform_rebirth_pressed()
+	_assert_true(menu.prestige_confirm_overlay.visible, "Confirmation modal opens for eligible rebirth")
+	menu._on_confirm_prestige_pressed()
+	menu._on_confirm_prestige_pressed()
+	_assert_eq(SaveManager.prestige_count, 2, "Double confirmation click only performs 1 rebirth")
+	_assert_true(SaveManager.void_shards.eq(shards_before_reload.add(second_pending)), "Double confirmation click grants exact single reward")
+	_assert_eq(menu.perform_rebirth_btn.disabled, true, "MainMenu button disables immediately after rebirth")
+	_assert_eq(menu.perform_rebirth_btn.text, "NEED MORE PROGRESSION FOR SHARDS", "MainMenu button updates to progression message after rebirth")
+	get_tree().root.remove_child(menu)
+	menu.free()
+
+	# 8a. Existing legacy save WITHOUT prestige_checkpoint and prestige_count == 0 keeps earned pending shards
+	var legacy_zero: Dictionary = {
+		"schema_version": 1,
+		"currencies": {
+			"gold": BigNumber.from_float(500.0).to_dict(),
+			"research_points": BigNumber.zero().to_dict(),
+			"void_shards": BigNumber.zero().to_dict(),
+			"lifetime_gold": BigNumber.from_float(10000.0).to_dict(),
+			"lifetime_damage": BigNumber.from_float(20000.0).to_dict()
+		},
+		"highest_wave_reached": 12,
+		"highest_ascension_unlocked": 0,
+		"prestige_count": 0
+	}
+	var f0 := FileAccess.open(SaveManager.SAVE_PATH, FileAccess.WRITE)
+	f0.store_string(JSON.stringify(legacy_zero))
+	f0.close()
+	SaveManager.load_game()
+	_assert_true(SaveManager.can_prestige(), "Legacy save with prestige_count == 0 retains eligible first rebirth")
+	_assert_true(SaveManager.calculate_pending_void_shards().gte(BigNumber.one()), "Legacy pre-prestige save calculates positive shards")
+
+	# 8b. Existing legacy save WITHOUT prestige_checkpoint and prestige_count > 0 blocks re-claiming prior progression
+	var legacy_rebirthed: Dictionary = {
+		"schema_version": 1,
+		"currencies": {
+			"gold": BigNumber.from_float(400.0).to_dict(),
+			"research_points": BigNumber.zero().to_dict(),
+			"void_shards": BigNumber.from_float(3.0).to_dict(),
+			"lifetime_gold": BigNumber.from_float(10000.0).to_dict(),
+			"lifetime_damage": BigNumber.from_float(20000.0).to_dict()
+		},
+		"highest_wave_reached": 12,
+		"highest_ascension_unlocked": 0,
+		"prestige_count": 2
+	}
+	var f1 := FileAccess.open(SaveManager.SAVE_PATH, FileAccess.WRITE)
+	f1.store_string(JSON.stringify(legacy_rebirthed))
+	f1.close()
+	SaveManager.load_game()
+	_assert_eq(SaveManager.prestige_count, 2, "Legacy save preserves prestige_count")
+	_assert_eq(SaveManager.can_prestige(), false, "Legacy save with prestige_count > 0 initializes checkpoint and blocks immediate exploit")
+	_assert_true(SaveManager.calculate_pending_void_shards().is_zero(), "Legacy save pending shards start at 0 until new progression")
+	# New progression on migrated legacy save earns shards normally
+	SaveManager.record_run_result(18, 30, BigNumber.from_float(30000.0), BigNumber.from_float(40.0), BigNumber.from_float(100000.0), BigNumber.from_float(40000.0), false)
+	_assert_true(SaveManager.can_prestige(), "Legacy migrated save earns shards after new progression")

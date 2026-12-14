@@ -462,93 +462,123 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 script = ExtResource("4_tetris_board")
 
-[node name="TouchControlsBar" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn"]
+[node name="TouchControlsBar" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
-theme_override_constants/separation = 12
+z_index = 5
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -208.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="TouchLeftPad" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+[node name="TouchLeftPad" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar"]
 layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="DpadTopRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad"]
-layout_mode = 2
-alignment = 1
-
-[node name="TouchHoldBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad/DpadTopRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(82, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "HOLD"
-
-[node name="DpadBottomRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad"]
-layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="TouchLeftBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad/DpadBottomRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 54)
+[node name="DpadTopRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchLeftPad"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+mouse_filter = 2
+alignment = 1
+
+[node name="TouchHoldBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchLeftPad/DpadTopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(164, 86)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "HOLD"
+
+[node name="DpadBottomRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchLeftPad"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TouchLeftBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchLeftPad/DpadBottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
 text = "◀"
 
-[node name="TouchSoftBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad/DpadBottomRow"]
+[node name="TouchSoftBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchLeftPad/DpadBottomRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 54)
+custom_minimum_size = Vector2(120, 100)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 36
 text = "▼"
 
-[node name="TouchRightBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchLeftPad/DpadBottomRow"]
+[node name="TouchRightBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchLeftPad/DpadBottomRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 54)
+custom_minimum_size = Vector2(120, 100)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 36
 text = "▶"
 
-[node name="TouchCenterSpacer" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+[node name="TouchCenterSpacer" type="Control" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="TouchRightPad" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar"]
+[node name="TouchRightPad" type="VBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar"]
 layout_mode = 2
 size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="RightPadTopRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchRightPad"]
+layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
+alignment = 2
 
-[node name="TouchHardBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchRightPad"]
+[node name="TouchCcwBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchRightPad/RightPadTopRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(106, 62)
+custom_minimum_size = Vector2(144, 96)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "DROP"
-
-[node name="TouchCcwBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchRightPad"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 62)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 40
 text = "↺"
 
-[node name="TouchCwBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchRightPad"]
+[node name="TouchCwBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchRightPad/RightPadTopRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 62)
+custom_minimum_size = Vector2(144, 96)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 40
 text = "↻"
 
-[node name="TouchBurstBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/TouchControlsBar/TouchRightPad"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(108, 62)
+[node name="RightPadBottomRow" type="HBoxContainer" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchRightPad"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="TouchHardBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchRightPad/RightPadBottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "DROP"
+
+[node name="TouchBurstBtn" type="Button" parent="RootMargin/MainVBox/PlayAreaHBox/CenterColumn/BattleArenaStage/TouchControlsBar/TouchRightPad/RightPadBottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
 text = "BURST"
 
 [node name="DrawerModalOverlay" type="ColorRect" parent="."]
 unique_name_in_owner = true
 visible = false
+z_index = 50
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -647,6 +677,7 @@ theme_override_constants/separation = 4
 [node name="DraftModalOverlay" type="ColorRect" parent="."]
 unique_name_in_owner = true
 visible = false
+z_index = 50
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -697,6 +728,7 @@ theme_override_constants/separation = 14
 [node name="ShrineModalOverlay" type="ColorRect" parent="."]
 unique_name_in_owner = true
 visible = false
+z_index = 50
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -748,6 +780,7 @@ theme_override_constants/separation = 10
 [node name="PauseModalOverlay" type="ColorRect" parent="."]
 unique_name_in_owner = true
 visible = false
+z_index = 50
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -813,6 +846,7 @@ text = "RETURN TO MAIN MENU"
 [node name="RunEndOverlay" type="ColorRect" parent="."]
 unique_name_in_owner = true
 visible = false
+z_index = 50
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

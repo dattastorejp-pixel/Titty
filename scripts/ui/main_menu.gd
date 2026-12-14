@@ -442,15 +442,39 @@ func _populate_research_list() -> void:
 
 
 func _populate_prestige_tab() -> void:
-	var pending: BigNumber = SaveManager.calculate_pending_void_shards()
-	var can_rebirth: bool = SaveManager.can_prestige()
-	prestige_stats_label.text = "Unspent Void Shards: %s  (+10%% passive DMG & Economy per Shard)\nHighest Wave Reached: %d  (Reach Wave 5+ to earn Void Shards)" % [
-		SaveManager.void_shards.format(),
-		SaveManager.highest_wave_reached
-	]
-	pending_shards_label.text = "Pending Rebirth Yield:  +%s Void Shards" % pending.format()
-	perform_rebirth_btn.disabled = not can_rebirth
-	perform_rebirth_btn.text = "PERFORM ABYSSAL REBIRTH (+%s Shards)" % pending.format() if can_rebirth else "REACH WAVE 5 TO REBIRTH"
+	var status: Dictionary = SaveManager.get_prestige_status()
+	var pending: BigNumber = status["pending_shards"]
+	var can_rebirth: bool = bool(status["eligible"])
+	var reason: String = str(status["reason"])
+
+	if reason == "below_wave_5":
+		prestige_stats_label.text = "Unspent Void Shards: %s  (+10%% passive DMG & Economy per Shard)\nHighest Wave Reached: %d  •  Rebirths: %d  (Reach Wave 5 to unlock Abyssal Rebirth)" % [
+			SaveManager.void_shards.format(),
+			SaveManager.highest_wave_reached,
+			SaveManager.prestige_count
+		]
+		pending_shards_label.text = "Pending Rebirth Yield:  +0 Void Shards  (Requires Wave 5+)"
+		perform_rebirth_btn.disabled = true
+		perform_rebirth_btn.text = "REACH WAVE 5 TO REBIRTH"
+	elif reason == "need_more_progression":
+		prestige_stats_label.text = "Unspent Void Shards: %s  (+10%% passive DMG & Economy per Shard)\nHighest Wave Reached: %d  •  Rebirths: %d  (Wave 5+ unlocked — advance further for new Shards)" % [
+			SaveManager.void_shards.format(),
+			SaveManager.highest_wave_reached,
+			SaveManager.prestige_count
+		]
+		pending_shards_label.text = "Pending Rebirth Yield:  +0 Void Shards  (Need more Wave, Gold, Ascension, or Research progression)"
+		perform_rebirth_btn.disabled = true
+		perform_rebirth_btn.text = "NEED MORE PROGRESSION FOR SHARDS"
+	else:
+		prestige_stats_label.text = "Unspent Void Shards: %s  (+10%% passive DMG & Economy per Shard)\nHighest Wave Reached: %d  •  Rebirths: %d  (Ready to claim +%s Void Shards!)" % [
+			SaveManager.void_shards.format(),
+			SaveManager.highest_wave_reached,
+			SaveManager.prestige_count,
+			pending.format()
+		]
+		pending_shards_label.text = "Pending Rebirth Yield:  +%s Void Shards" % pending.format()
+		perform_rebirth_btn.disabled = not can_rebirth
+		perform_rebirth_btn.text = "PERFORM ABYSSAL REBIRTH (+%s Shards)" % pending.format()
 
 	for child in blessings_list.get_children():
 		child.queue_free()
@@ -531,17 +555,23 @@ func _on_mute_pressed() -> void:
 
 func _on_perform_rebirth_pressed() -> void:
 	if not SaveManager.can_prestige():
+		_populate_prestige_tab()
 		return
 	var pending: BigNumber = SaveManager.calculate_pending_void_shards()
 	prestige_confirm_desc.text = "Abyssal Rebirth will grant +%s Void Shards!\n\nResets: Current Gold, Research Points, and Meta Attribute ranks.\nKeeps Forever: Void Shards, Prestige Blessings, Unlocked Heroes, Ascension tiers, and Research unlocks." % pending.format()
+	prestige_confirm_btn.disabled = false
 	prestige_confirm_overlay.visible = true
 
 
 func _on_confirm_prestige_pressed() -> void:
+	if not prestige_confirm_overlay.visible or prestige_confirm_btn.disabled:
+		return
+	prestige_confirm_btn.disabled = true
 	prestige_confirm_overlay.visible = false
 	var gained: BigNumber = SaveManager.perform_prestige_rebirth()
 	if gained.gte(BigNumber.one()):
 		SfxSynth.play_prestige_fanfare()
+	_refresh_all()
 
 
 func _on_prestige_completed(_shards_gained: BigNumber) -> void:

@@ -198,6 +198,22 @@ func _style_button(btn: Button, bg: Color, border: Color, text_col: Color = Colo
 	btn.add_theme_color_override("font_disabled_color", Color("#6a6185"))
 
 
+func _style_touch_button(btn: Button, bg: Color, border: Color, text_col: Color = Color("#f4effa")) -> void:
+	var bg_norm := Color(bg.r, bg.g, bg.b, 0.88)
+	var bg_h := bg.lightened(0.14)
+	var bg_hover := Color(bg_h.r, bg_h.g, bg_h.b, 0.94)
+	var bg_p := bg.darkened(0.18)
+	var bg_pressed := Color(bg_p.r, bg_p.g, bg_p.b, 0.98)
+	var bg_disabled := Color(0.08, 0.06, 0.14, 0.72)
+	btn.add_theme_stylebox_override("normal", _make_box(bg_norm, border, 3, 6))
+	btn.add_theme_stylebox_override("hover", _make_box(bg_hover, border.lightened(0.2), 3, 6))
+	btn.add_theme_stylebox_override("pressed", _make_box(bg_pressed, Color("#ffd447"), 3, 6))
+	btn.add_theme_stylebox_override("disabled", _make_box(bg_disabled, Color("#3d3361"), 3, 6))
+	btn.add_theme_color_override("font_color", text_col)
+	btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
+	btn.add_theme_color_override("font_disabled_color", Color("#8a80ab"))
+
+
 func _style_progress_bar(bar: ProgressBar, fill_col: Color, bg_col: Color = Color("#110d1f")) -> void:
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = bg_col
@@ -249,13 +265,13 @@ func _apply_hud_styles() -> void:
 	_style_button(run_end_retry_btn, Color("#522638"), Color("#ffd447"), Color("#fff4c7"))
 	_style_button(run_end_menu_btn, Color("#221b3b"), Color("#4b3b75"))
 
-	# Ergonomic mobile touch styling matching D-pad + blue DROP + purple rotate + fiery BURST
+	# Ergonomic mobile touch overlay styling (3px borders + translucent contrast above battle arena)
 	for d_btn in [touch_left_btn, touch_right_btn, touch_soft_btn, touch_hold_btn]:
-		_style_button(d_btn, Color("#231c3d"), Color("#6d57ab"), Color("#f5f0ff"))
-	_style_button(touch_hard_btn, Color("#1a426e"), Color("#4cc3ff"), Color("#e8fbff"))
-	_style_button(touch_ccw_btn, Color("#251c45"), Color("#8263c7"), Color("#ffffff"))
-	_style_button(touch_cw_btn, Color("#251c45"), Color("#8263c7"), Color("#ffffff"))
-	_style_button(touch_burst_btn, Color("#6e2321"), Color("#ff7b3b"), Color("#fff3cf"))
+		_style_touch_button(d_btn, Color("#241c42"), Color("#866bd1"), Color("#f8f4ff"))
+	_style_touch_button(touch_hard_btn, Color("#18487a"), Color("#56ccff"), Color("#ebfcff"))
+	_style_touch_button(touch_ccw_btn, Color("#2a1e52"), Color("#9977e6"), Color("#ffffff"))
+	_style_touch_button(touch_cw_btn, Color("#2a1e52"), Color("#9977e6"), Color("#ffffff"))
+	_style_touch_button(touch_burst_btn, Color("#782522"), Color("#ff8847"), Color("#fff5d4"))
 
 
 func _bind_ui_buttons() -> void:
@@ -509,6 +525,8 @@ func _get_floor_y() -> float:
 	var stage_h: float = battle_arena_stage.size.y
 	if stage_h < 100.0:
 		return _well_rect.position.y + _well_rect.size.y * 0.78
+	if _touch_visible:
+		return minf(stage_h * 0.55, maxf(180.0, stage_h - 242.0))
 	return stage_h * 0.77
 
 
@@ -1874,20 +1892,34 @@ func _on_run_ended(summary: Dictionary) -> void:
 		v_lbl.add_theme_font_size_override("font_size", 13)
 		run_end_stats_grid.add_child(v_lbl)
 
-	var can_p: bool = SaveManager.can_prestige()
-	var pending: BigNumber = SaveManager.calculate_pending_void_shards()
+	_refresh_run_end_prestige_button()
+
+
+func _refresh_run_end_prestige_button() -> void:
+	var status: Dictionary = SaveManager.get_prestige_status()
+	var can_p: bool = bool(status["eligible"])
+	var pending: BigNumber = status["pending_shards"]
+	var reason: String = str(status["reason"])
 	run_end_prestige_btn.disabled = not can_p
-	run_end_prestige_btn.text = "ABYSSAL REBIRTH (+%s Shards)" % pending.format() if can_p else "PRESTIGE (REACH W5)"
+	if can_p:
+		run_end_prestige_btn.text = "ABYSSAL REBIRTH (+%s Shards)" % pending.format()
+	elif reason == "below_wave_5":
+		run_end_prestige_btn.text = "PRESTIGE (REACH W5)"
+	else:
+		run_end_prestige_btn.text = "REBIRTH (NEED MORE PROGRESS)"
 
 
 func _on_run_end_prestige() -> void:
-	if not SaveManager.can_prestige():
+	if run_end_prestige_btn.disabled or not SaveManager.can_prestige():
+		_refresh_run_end_prestige_button()
 		return
+	run_end_prestige_btn.disabled = true
 	var gained: BigNumber = SaveManager.perform_prestige_rebirth()
 	if gained.gte(BigNumber.one()):
 		SfxSynth.play_prestige_fanfare()
-		run_end_prestige_btn.disabled = true
 		run_end_prestige_btn.text = "REBIRTHED! (+%s Void Shards)" % gained.format()
+	else:
+		_refresh_run_end_prestige_button()
 
 
 func _go_to_main_menu() -> void:

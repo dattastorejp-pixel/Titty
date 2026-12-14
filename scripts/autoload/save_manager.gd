@@ -46,6 +46,16 @@ var total_runs: int = 0
 var total_kills: int = 0
 var prestige_count: int = 0
 
+# Progression checkpoint from last successful Abyssal Rebirth
+var prestige_checkpoint: Dictionary = {
+	"highest_wave": 0,
+	"lifetime_gold": BigNumber.zero(),
+	"highest_ascension": 0,
+	"had_ascension_boost": false,
+	"claimed_shards": BigNumber.zero()
+}
+var _prestige_in_progress: bool = false
+
 # Player preferences
 var settings: Dictionary = {
 	"master_volume": 0.85,
@@ -91,6 +101,14 @@ func reset_to_defaults() -> void:
 	total_runs = 0
 	total_kills = 0
 	prestige_count = 0
+	prestige_checkpoint = {
+		"highest_wave": 0,
+		"lifetime_gold": BigNumber.zero(),
+		"highest_ascension": 0,
+		"had_ascension_boost": false,
+		"claimed_shards": BigNumber.zero()
+	}
+	_prestige_in_progress = false
 
 
 func save_game() -> bool:
@@ -115,6 +133,13 @@ func save_game() -> bool:
 		"total_runs": total_runs,
 		"total_kills": total_kills,
 		"prestige_count": prestige_count,
+		"prestige_checkpoint": {
+			"highest_wave": int(prestige_checkpoint.get("highest_wave", 0)),
+			"lifetime_gold": (prestige_checkpoint.get("lifetime_gold", BigNumber.zero()) as BigNumber).to_dict(),
+			"highest_ascension": int(prestige_checkpoint.get("highest_ascension", 0)),
+			"had_ascension_boost": bool(prestige_checkpoint.get("had_ascension_boost", false)),
+			"claimed_shards": (prestige_checkpoint.get("claimed_shards", BigNumber.zero()) as BigNumber).to_dict()
+		},
 		"settings": settings.duplicate(true)
 	}
 
@@ -194,6 +219,45 @@ func load_game() -> void:
 	total_runs = max(0, int(data.get("total_runs", 0)))
 	total_kills = max(0, int(data.get("total_kills", 0)))
 	prestige_count = max(0, int(data.get("prestige_count", 0)))
+
+	if data.has("prestige_checkpoint") and data["prestige_checkpoint"] is Dictionary:
+		var cp: Dictionary = data["prestige_checkpoint"]
+		var cp_gold := BigNumber.zero()
+		if cp.has("lifetime_gold") and cp["lifetime_gold"] is Dictionary:
+			cp_gold = BigNumber.from_dict(cp["lifetime_gold"])
+			if cp_gold.is_negative():
+				cp_gold = BigNumber.zero()
+		var cp_claimed := BigNumber.zero()
+		if cp.has("claimed_shards") and cp["claimed_shards"] is Dictionary:
+			cp_claimed = BigNumber.from_dict(cp["claimed_shards"])
+			if cp_claimed.is_negative():
+				cp_claimed = BigNumber.zero()
+		prestige_checkpoint = {
+			"highest_wave": clampi(int(cp.get("highest_wave", 0)), 0, highest_wave_reached),
+			"lifetime_gold": BigNumber.min_val(cp_gold, lifetime_gold),
+			"highest_ascension": clampi(int(cp.get("highest_ascension", 0)), 0, highest_ascension_unlocked),
+			"had_ascension_boost": bool(cp.get("had_ascension_boost", false)) and has_research("unlock_ascension_boost"),
+			"claimed_shards": cp_claimed
+		}
+	elif prestige_count > 0:
+		# Legacy save migration: player already rebirthed before checkpoint tracking existed.
+		# Snapshot current permanent progression so prior rebirth progress cannot be re-claimed,
+		# while any future progression beyond this state will earn new shards.
+		prestige_checkpoint = {
+			"highest_wave": highest_wave_reached,
+			"lifetime_gold": lifetime_gold.duplicate_bn(),
+			"highest_ascension": highest_ascension_unlocked,
+			"had_ascension_boost": has_research("unlock_ascension_boost"),
+			"claimed_shards": void_shards.duplicate_bn()
+		}
+	else:
+		prestige_checkpoint = {
+			"highest_wave": 0,
+			"lifetime_gold": BigNumber.zero(),
+			"highest_ascension": 0,
+			"had_ascension_boost": false,
+			"claimed_shards": BigNumber.zero()
+		}
 
 	var saved_settings: Dictionary = data.get("settings", {})
 	for s_key in settings.keys():
@@ -304,21 +368,102 @@ func upgrade_prestige_blessing(blessing_id: String) -> bool:
 	return true
 
 
+func _big_log10(bn: BigNumber) -> float:
+	if bn.is_zero() or bn.is_negative() or bn.exponent < 1:
+		return 1.0
+	return maxf(1.0, log(bn.mantissa) / log(10.0) + float(bn.exponent))
+
+
+func _calculate_base_progression_value(wave: int, gold_bn: BigNumber, has_boost: bool, asc_level: int) -> float:
+	if wave < 5:
+		return 0.0
+	var wave_factor: float = pow(float(wave) / 5.0, 1.45)
+	var gold_log: float = _big_log10(gold_bn)
+	var raw_val: float = wave_factor * gold_log * 0.5
+	if has_boost:
+		raw_val *= 2.0
+	var asc_bonus: float = 1.0 + float(asc_level) * 0.25
+	return raw_val * asc_bonus
+
+
+func _has_new_progression_since_checkpoint() -> bool:
+	var cp_wave: int = int(prestige_checkpoint.get("highest_wave", 0))
+	var cp_gold: BigNumber = prestige_checkpoint.get("lifetime_gold", BigNumber.zero())
+	var cp_asc: int = int(prestige_checkpoint.get("highest_ascension", 0))
+	var cp_boost: bool = bool(prestige_checkpoint.get("had_ascension_boost", false))
+	var has_boost: bool = has_research("unlock_ascension_boost")
+	return (
+		highest_wave_reached > cp_wave
+		or lifetime_gold.gt(cp_gold)
+		or highest_ascension_unlocked > cp_asc
+		or (has_boost and not cp_boost)
+	)
+
+
+func _update_prestige_checkpoint(gained: BigNumber) -> void:
+	var prev_claimed: BigNumber = prestige_checkpoint.get("claimed_shards", BigNumber.zero())
+	prestige_checkpoint = {
+		"highest_wave": highest_wave_reached,
+		"lifetime_gold": lifetime_gold.duplicate_bn(),
+		"highest_ascension": highest_ascension_unlocked,
+		"had_ascension_boost": has_research("unlock_ascension_boost"),
+		"claimed_shards": prev_claimed.add(gained)
+	}
+
+
 func calculate_pending_void_shards() -> BigNumber:
 	# Requires reaching at least Wave 5 to unlock Abyssal Rebirth
 	if highest_wave_reached < 5:
 		return BigNumber.zero()
-	var wave_factor: float = pow(float(highest_wave_reached) / 5.0, 1.45)
+
 	var attr_sum: int = 0
 	for key in meta_attributes.keys():
 		attr_sum += int(meta_attributes[key])
 	var attr_bonus: float = 1.0 + float(attr_sum) * 0.08
-	var gold_log: float = max(1.0, log(max(10.0, lifetime_gold.to_float())) / log(10.0))
-	var raw_shards: BigNumber = BigNumber.from_float(wave_factor * attr_bonus * gold_log * 0.5)
-	if has_research("unlock_ascension_boost"):
-		raw_shards = raw_shards.mul_float(2.0)
-	var asc_bonus: float = 1.0 + float(highest_ascension_unlocked) * 0.25
-	return raw_shards.mul_float(asc_bonus).floor_val()
+
+	var has_boost: bool = has_research("unlock_ascension_boost")
+	var now_base: float = _calculate_base_progression_value(
+		highest_wave_reached,
+		lifetime_gold,
+		has_boost,
+		highest_ascension_unlocked
+	)
+
+	var cp_wave: int = int(prestige_checkpoint.get("highest_wave", 0))
+	var cp_gold: BigNumber = prestige_checkpoint.get("lifetime_gold", BigNumber.zero())
+	var cp_asc: int = int(prestige_checkpoint.get("highest_ascension", 0))
+	var cp_boost: bool = bool(prestige_checkpoint.get("had_ascension_boost", false))
+	var has_checkpoint: bool = (prestige_count > 0) or (cp_wave > 0) or cp_gold.gt(BigNumber.zero()) or (cp_asc > 0) or cp_boost
+
+	if not has_checkpoint:
+		return BigNumber.from_float(now_base * attr_bonus).floor_val()
+
+	if not _has_new_progression_since_checkpoint():
+		return BigNumber.zero()
+
+	var cp_base: float = _calculate_base_progression_value(cp_wave, cp_gold, cp_boost, cp_asc)
+	var delta_base: float = maxf(0.0, now_base - cp_base)
+	if delta_base <= 0.0:
+		return BigNumber.zero()
+
+	return BigNumber.from_float(delta_base * attr_bonus).floor_val()
+
+
+func get_prestige_status() -> Dictionary:
+	var pending: BigNumber = calculate_pending_void_shards()
+	var eligible: bool = pending.gte(BigNumber.one())
+	var reason: String = "eligible"
+	if highest_wave_reached < 5:
+		reason = "below_wave_5"
+	elif not eligible:
+		reason = "need_more_progression"
+	return {
+		"eligible": eligible,
+		"pending_shards": pending,
+		"reason": reason,
+		"highest_wave_reached": highest_wave_reached,
+		"prestige_count": prestige_count
+	}
 
 
 func can_prestige() -> bool:
@@ -326,12 +471,18 @@ func can_prestige() -> bool:
 
 
 func perform_prestige_rebirth() -> BigNumber:
+	if _prestige_in_progress:
+		return BigNumber.zero()
+	_prestige_in_progress = true
+
 	var gained: BigNumber = calculate_pending_void_shards()
 	if gained.lt(BigNumber.one()):
+		_prestige_in_progress = false
 		return BigNumber.zero()
 
 	void_shards = void_shards.add(gained)
 	prestige_count += 1
+	_update_prestige_checkpoint(gained)
 
 	# Reset transient run currencies & Meta Attributes while keeping Prestige Blessings,
 	# Character unlocks, Ascension unlocks, Research unlocks, and lifetime stats.
@@ -341,6 +492,7 @@ func perform_prestige_rebirth() -> BigNumber:
 		meta_attributes[key] = 0
 
 	save_game()
+	_prestige_in_progress = false
 	prestige_completed.emit(gained)
 	return gained
 
