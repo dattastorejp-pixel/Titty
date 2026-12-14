@@ -167,72 +167,83 @@ size_flags_stretch_ratio = 0.95
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HeroSelectHeader" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox"]
+[node name="DescentScroll" type="ScrollContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="DescentContent" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="HeroSelectHeader" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.831373, 0.278431, 1)
 theme_override_font_sizes/font_size = 14
 text = "CHOOSE YOUR HERO"
 
-[node name="CharacterGrid" type="GridContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox"]
+[node name="CharacterGrid" type="GridContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 columns = 2
 
-[node name="SelectedHeroBanner" type="PanelContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox"]
+[node name="SelectedHeroBanner" type="PanelContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="BannerHBox" type="HBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner"]
+[node name="BannerHBox" type="HBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/SelectedHeroBanner"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="HeroPortrait" type="TextureRect" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox"]
+[node name="HeroPortrait" type="TextureRect" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/SelectedHeroBanner/BannerHBox"]
 unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 stretch_mode = 5
 
-[node name="BannerInfo" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox"]
+[node name="BannerInfo" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/SelectedHeroBanner/BannerHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="HeroNameLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo"]
+[node name="HeroNameLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/SelectedHeroBanner/BannerHBox/BannerInfo"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "Ignis Pyreweaver"
 
-[node name="HeroArchetypeLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo"]
+[node name="HeroArchetypeLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/SelectedHeroBanner/BannerHBox/BannerInfo"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.752941, 0.701961, 0.878431, 1)
 theme_override_font_sizes/font_size = 12
 text = "Archetype: INFERNO  |  Base HP: 120"
 
-[node name="WeaponRow" type="HBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo"]
+[node name="WeaponRow" type="HBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/SelectedHeroBanner/BannerHBox/BannerInfo"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HeroWeaponIcon" type="TextureRect" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo/WeaponRow"]
+[node name="HeroWeaponIcon" type="TextureRect" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/SelectedHeroBanner/BannerHBox/BannerInfo/WeaponRow"]
 unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 stretch_mode = 5
 
-[node name="HeroWeaponLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo/WeaponRow"]
+[node name="HeroWeaponLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/SelectedHeroBanner/BannerHBox/BannerInfo/WeaponRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.882353, 0.34902, 1)
 theme_override_font_sizes/font_size = 13
 text = "Starting Weapon [L]: Pyre Cleaver"
 
-[node name="HeroPassiveLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo"]
+[node name="HeroPassiveLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/SelectedHeroBanner/BannerHBox/BannerInfo"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.858824, 0.831373, 0.941176, 1)
@@ -240,7 +251,7 @@ theme_override_font_sizes/font_size = 12
 text = "Ember Cascade: +30% Fire damage."
 autowrap_mode = 3
 
-[node name="HeroMultipliersLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/SelectedHeroBanner/BannerHBox/BannerInfo"]
+[node name="HeroMultipliersLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/SelectedHeroBanner/BannerHBox/BannerInfo"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.423529, 1, 0.611765, 1)
@@ -248,25 +259,25 @@ theme_override_font_sizes/font_size = 11
 text = "Active Meta Power: DMG x1.0"
 autowrap_mode = 3
 
-[node name="AscensionBox" type="PanelContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox"]
+[node name="AscensionBox" type="PanelContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="AscVBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox"]
+[node name="AscVBox" type="VBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/AscensionBox"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="AscRow" type="HBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox/AscVBox"]
+[node name="AscRow" type="HBoxContainer" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/AscensionBox/AscVBox"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="AscensionDecBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox/AscVBox/AscRow"]
+[node name="AscensionDecBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/AscensionBox/AscVBox/AscRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(36, 30)
 layout_mode = 2
 text = "<"
 
-[node name="AscensionTitleLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox/AscVBox/AscRow"]
+[node name="AscensionTitleLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/AscensionBox/AscVBox/AscRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -275,13 +286,13 @@ theme_override_colors/font_color = Color(1, 0.45098, 0.560784, 1)
 theme_override_font_sizes/font_size = 14
 text = "Depth 0: Abyssal Gate"
 
-[node name="AscensionIncBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox/AscVBox/AscRow"]
+[node name="AscensionIncBtn" type="Button" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/AscensionBox/AscVBox/AscRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(36, 30)
 layout_mode = 2
 text = ">"
 
-[node name="AscensionSummaryLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/AscensionBox/AscVBox"]
+[node name="AscensionSummaryLabel" type="Label" parent="RootMargin/MainVBox/BodyHBox/DescentPanel/DescentVBox/DescentScroll/DescentContent/AscensionBox/AscVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
