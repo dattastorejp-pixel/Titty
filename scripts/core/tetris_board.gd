@@ -25,6 +25,7 @@ const ARR_INTERVAL: float = 0.032
 
 @export var cell_size: int = 28
 @export var base_fall_interval: float = 0.85
+@export var well_bg_color: Color = Color(0.04, 0.03, 0.085, 0.58)
 
 # Grid storage: grid[y][x] is either null or a Dictionary cell payload
 var grid: Array = []
@@ -916,14 +917,15 @@ func _draw() -> void:
 	var board_size: Vector2 = get_board_pixel_size()
 	var cs: float = float(cell_size)
 
-	# Dark abyssal dungeon board background
-	draw_rect(Rect2(Vector2.ZERO, board_size), Color("#0e0b18"), true)
+	# Semi-transparent dark abyssal dungeon board tint (reveals battle arena underneath)
+	draw_rect(Rect2(Vector2.ZERO, board_size), well_bg_color, true)
 
-	# Subtle pixel grid lines
+	# Crisp pixel grid lines for clear cell reading over animated battle sprites
+	var grid_line_col := Color(0.36, 0.29, 0.62, 0.44)
 	for x in range(1, COLS):
-		draw_line(Vector2(x * cs, 0.0), Vector2(x * cs, board_size.y), Color("#1c1730"), 1.0)
+		draw_line(Vector2(x * cs, 0.0), Vector2(x * cs, board_size.y), grid_line_col, 1.0)
 	for y in range(1, VISIBLE_ROWS):
-		draw_line(Vector2(0.0, y * cs), Vector2(board_size.x, y * cs), Color("#1c1730"), 1.0)
+		draw_line(Vector2(0.0, y * cs), Vector2(board_size.x, y * cs), grid_line_col, 1.0)
 
 	# Locked cells
 	for gy in range(BUFFER_ROWS, TOTAL_ROWS):
@@ -935,18 +937,21 @@ func _draw() -> void:
 			var pos_px: Vector2 = Vector2(float(gx) * cs, float(vy) * cs)
 			_draw_pixel_block(pos_px, cs, cell)
 
-	# Ghost piece projection
+	# High-contrast ghost piece projection
 	if not game_over and not active_piece_id.is_empty() and bool(SaveManager.settings.get("show_ghost_piece", true)):
 		var ghost_y: int = get_ghost_y()
-		var ghost_color: Color = GameData.PIECE_COLORS.get(active_piece_id, Color.WHITE)
-		ghost_color.a = 0.28
+		var ghost_outline: Color = GameData.PIECE_COLORS.get(active_piece_id, Color.WHITE)
+		ghost_outline.a = 0.58
+		var ghost_fill: Color = ghost_outline
+		ghost_fill.a = 0.14
 		for offset in GameData.get_piece_cells(active_piece_id, active_rot):
 			var gx: int = active_pos.x + offset.x
 			var gy: int = ghost_y + offset.y
 			if gy >= BUFFER_ROWS and gy < TOTAL_ROWS:
 				var vy: int = gy - BUFFER_ROWS
 				var rect := Rect2(Vector2(gx * cs + 2.0, vy * cs + 2.0), Vector2(cs - 4.0, cs - 4.0))
-				draw_rect(rect, ghost_color, false, 2.0)
+				draw_rect(rect, ghost_fill, true)
+				draw_rect(rect, ghost_outline, false, 2.0)
 
 	# Active falling piece
 	if not game_over and not active_piece_id.is_empty():
@@ -973,7 +978,7 @@ func _draw() -> void:
 				draw_rect(Rect2(0.0, vy * cs, board_size.x, cs), Color(1.0, 1.0, 1.0, alpha * 0.75), true)
 
 	# Chunky pixel border + interference/freeze feedback
-	var border_col: Color = Color("#4b3b75")
+	var border_col: Color = Color("#634da3")
 	if freeze_debuff_timer > 0.0:
 		border_col = Color("#63e0ff")
 	elif _interference_flash_timer > 0.0:
