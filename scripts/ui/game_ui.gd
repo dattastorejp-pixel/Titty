@@ -480,11 +480,11 @@ func _update_arena_layout() -> void:
 	if stage_sz.x < 120.0 or stage_sz.y < 140.0:
 		return
 
-	var avail_w: float = maxf(200.0, stage_sz.x - 160.0)
-	var avail_h: float = maxf(280.0, stage_sz.y - 6.0)
+	var avail_w: float = maxf(180.0, stage_sz.x - 160.0)
+	var avail_h: float = maxf(260.0, stage_sz.y - 8.0)
 	var target_cs: int = clampi(
 		int(floor(minf(avail_w / float(TetrisBoard.COLS), avail_h / float(TetrisBoard.VISIBLE_ROWS)))),
-		20,
+		18,
 		28
 	)
 	if tetris_board.cell_size != target_cs:
