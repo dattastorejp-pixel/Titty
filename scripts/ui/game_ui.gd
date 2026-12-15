@@ -131,6 +131,8 @@ var _hero_sprite: TextureRect = null
 var _hero_hp_fill: ColorRect = null
 var _hero_lunge_offset: Vector2 = Vector2.ZERO
 var _hero_hit_timer: float = 0.0
+var _hero_idle_anim_accum: float = 0.0
+var _hero_idle_frame: int = 0
 var _enemy_actors: Dictionary = {} # uid -> {root, sprite, hp_fill, bar_w, base_pos, size, lunge_offset, hit_timer, flash_col, phase}
 var _summon_actors: Dictionary = {} # uid -> {root, sprite, base_pos, pulse_timer, phase}
 
@@ -430,6 +432,16 @@ func _process(delta: float) -> void:
 	# Animate Battle Arena sprites on left & right of the well
 	_step_battle_actor_animations(delta)
 
+	# Ignis uses the first four cells of the uploaded atlas for a grounded idle loop.
+	if combat_manager.character_id == "ignis":
+		_hero_idle_anim_accum += delta
+		if _hero_idle_anim_accum >= 0.18:
+			_hero_idle_anim_accum = 0.0
+			_hero_idle_frame = (_hero_idle_frame + 1) % 4
+	else:
+		_hero_idle_anim_accum = 0.0
+		_hero_idle_frame = 0
+
 	# Torch flicker pixel animation (~10 FPS)
 	_torch_anim_accum += delta
 	if _torch_anim_accum >= 0.10:
@@ -586,7 +598,7 @@ func _get_summon_texture(summon_id: String) -> Texture2D:
 func _sync_battle_actors() -> void:
 	if _hero_sprite != null:
 		var cid: String = combat_manager.character_id
-		_hero_sprite.texture = AssetRegistry.get_character_texture(cid)
+		_hero_sprite.texture = AssetRegistry.get_character_animation_frame(cid, "idle", _hero_idle_frame)
 	if _hero_hp_fill != null:
 		var ratio: float = clampf(combat_manager.player_hp / maxf(1.0, combat_manager.player_max_hp), 0.0, 1.0)
 		_hero_hp_fill.size.x = 46.0 * ratio
