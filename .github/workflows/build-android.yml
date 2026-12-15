@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/ignis-fire-wizard-spritesheet
   workflow_dispatch:
 
 jobs:
