@@ -11,6 +11,18 @@ const OUTLINE_HEX: String = "#141020"
 var _cache: Dictionary = {}
 var _render_target_size: int = 128
 
+# Uploaded Ignis sprite atlas: 6 columns x 4 rows, 208x208 pixels per cell.
+# Keep the source resolution independent from the 72x72 battle-arena display rect.
+const IGNIS_SPRITESHEET_PATH: String = "res://1797310182483.png"
+const IGNIS_FRAME_SIZE: int = 208
+const IGNIS_ANIMATIONS: Dictionary = {
+	"idle": {"row": 0, "frames": 4},
+	"attack": {"row": 1, "frames": 6},
+	"hurt": {"row": 2, "frames": 3},
+	"death": {"row": 3, "frames": 6}
+}
+var _ignis_spritesheet: Texture2D = null
+
 # Currated Cute Dark-Fantasy Pixel Art Palettes
 const PALETTES: Dictionary = {
 	"ignis": {
@@ -142,6 +154,37 @@ func preload_core_assets() -> void:
 
 func get_character_texture(char_id: String) -> Texture2D:
 	return get_texture("characters", char_id)
+
+
+func get_character_animation_frame(char_id: String, animation: String = "idle", frame_index: int = 0) -> Texture2D:
+	# Other characters retain their existing single-texture path unchanged.
+	if char_id != "ignis":
+		return get_character_texture(char_id)
+
+	if _ignis_spritesheet == null and ResourceLoader.exists(IGNIS_SPRITESHEET_PATH):
+		_ignis_spritesheet = load(IGNIS_SPRITESHEET_PATH) as Texture2D
+	if _ignis_spritesheet == null:
+		return get_character_texture(char_id)
+
+	var animation_data: Dictionary = IGNIS_ANIMATIONS.get(animation, IGNIS_ANIMATIONS["idle"])
+	var frame_count: int = int(animation_data["frames"])
+	var row: int = int(animation_data["row"])
+	var column: int = posmod(frame_index, frame_count)
+	var cache_key: String = "characters/ignis/%s/%d" % [animation, column]
+	if _cache.has(cache_key):
+		return _cache[cache_key]
+
+	var atlas_frame := AtlasTexture.new()
+	atlas_frame.atlas = _ignis_spritesheet
+	atlas_frame.region = Rect2(
+		float(column * IGNIS_FRAME_SIZE),
+		float(row * IGNIS_FRAME_SIZE),
+		float(IGNIS_FRAME_SIZE),
+		float(IGNIS_FRAME_SIZE)
+	)
+	atlas_frame.filter_clip = true
+	_cache[cache_key] = atlas_frame
+	return atlas_frame
 
 
 func get_enemy_texture(enemy_id: String) -> Texture2D:
