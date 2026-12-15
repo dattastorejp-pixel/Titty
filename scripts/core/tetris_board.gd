@@ -6,6 +6,7 @@ extends Node2D
 ## Ghost piece projection, Hold slot, Next queue, Soft/Hard drop, Lock delay,
 ## T-Spin detection, Blessed/Cursed/Mutated/Burned cells, and Enemy Interference.
 
+signal piece_settled(piece_data: Dictionary)
 signal piece_locked(piece_data: Dictionary)
 signal lines_cleared(clear_data: Dictionary)
 signal piece_held(held_piece_id: String, swapped_in_id: String)
@@ -775,6 +776,8 @@ func _lock_active_piece() -> void:
 		await get_tree().create_timer(0.30).timeout
 		board_paused = was_board_paused
 
+	# Fire the settled piece's soft attack before resolving any line-clear heavy attack.
+	piece_settled.emit(locked_payload)
 	lines_cleared.emit(last_clear_result)
 	piece_locked.emit(locked_payload)
 
