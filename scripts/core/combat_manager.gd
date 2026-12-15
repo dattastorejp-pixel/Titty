@@ -99,6 +99,8 @@ func bind_systems(p_board: TetrisBoard, p_weapon_engine: WeaponAndElementEngine)
 
 	if not board.lines_cleared.is_connected(_on_lines_cleared):
 		board.lines_cleared.connect(_on_lines_cleared)
+	if not board.piece_settled.is_connected(_on_piece_settled):
+		board.piece_settled.connect(_on_piece_settled)
 	if not board.piece_locked.is_connected(_on_piece_locked):
 		board.piece_locked.connect(_on_piece_locked)
 	if not board.piece_held.is_connected(_on_piece_held):
@@ -385,6 +387,21 @@ func get_effective_threshold() -> int:
 
 
 # --- Tetris Board Signal Handlers & Piece-Paced Combat ---
+
+func _on_piece_settled(piece_data: Dictionary) -> void:
+	if not run_active or paused_for_modal or active_enemies.is_empty():
+		return
+	var piece_id: String = str(piece_data.get("piece_id", ""))
+	if piece_id.is_empty() or not weapon_engine.equipped_weapons.has(piece_id):
+		return
+
+	# Every settled tetromino fires exactly one reduced-strength attack for its shape.
+	# A line clear's heavier attack is resolved immediately afterward by _on_lines_cleared.
+	var ctx: Dictionary = _build_combat_context(false, 0.25)
+	var hits: Array[Dictionary] = weapon_engine.fire_weapon(piece_id, active_enemies, ctx, 0.25)
+	_resolve_engine_events(hits)
+	combat_log_event.emit("%s Soft Attack!" % piece_id, Color("#9bdcff"))
+
 
 func _on_piece_held(_held_id: String, swapped_in_id: String) -> void:
 	if not run_active or paused_for_modal or active_enemies.is_empty():
