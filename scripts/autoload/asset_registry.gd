@@ -9,7 +9,6 @@ const GENERATED_ROOT: String = "res://assets/generated"
 const OUTLINE_HEX: String = "#141020"
 
 var _cache: Dictionary = {}
-var _render_target_size: int = 128
 
 # Uploaded Ignis sprite atlas: 6 columns x 4 rows, 208x208 pixels per cell.
 # Keep the source resolution independent from the 72x72 battle-arena display rect.
@@ -259,12 +258,8 @@ func get_texture(category: String, id: String) -> Texture2D:
 			_cache[cache_key] = loaded
 			return loaded
 
-	# Render procedural art at its native target resolution. Do not upscale a 16x16
-	# matrix after the fact: matrix cells are rasterized directly into 128/256px canvases.
-	var target_res: int = 128
-	if category == "enemies" and (id.begins_with("elite_") or id.begins_with("miniboss_") or id.begins_with("boss_")):
-		target_res = 256
-	_render_target_size = target_res
+	# Render each procedural sprite at the actual pixel-matrix resolution.
+	# Do not stretch 16x16 source art onto 128/256px canvases.
 	var img: Image = _build_procedural_pixel_art(category, id)
 	var tex: ImageTexture = ImageTexture.create_from_image(img)
 	_cache[cache_key] = tex
@@ -327,7 +322,7 @@ func get_asset_status_report() -> Array[Dictionary]:
 func _render_matrix(rows: Array[String], palette_key: String, pad_to: int = 0) -> Image:
 	var h: int = rows.size()
 	var w: int = rows[0].length() if h > 0 else 16
-	var target_size: int = max(pad_to, max(_render_target_size, max(w, h)))
+	var target_size: int = max(pad_to, max(w, h))
 	var offset_x: int = int((target_size - w) / 2)
 	var offset_y: int = int((target_size - h) / 2)
 	var cell_w: float = float(target_size) / float(maxi(1, w))
