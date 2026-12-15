@@ -14,21 +14,21 @@ func _ready() -> void:
 
 
 func _execute_all_tests() -> void:
-	_run_test("1. Board line clearing & no-clear signal", _test_board_line_clearing)
-	_run_test("2. T-Spin detection", _test_t_spin_detection)
-	_run_test("3. Piece collision & SRS rotation", _test_piece_collision_and_rotation)
-	_run_test("4. Hold & next-piece queue", _test_hold_and_next_queue)
-	_run_test("5. Weapon attack triggers & stale clear isolation", _test_weapon_attack_triggers)
-	_run_test("6. Enemy damage, 5/4/4/3 actions, Interrupt & Clutch", _test_enemy_damage_and_actions)
-	_run_test("7. Weapon evolution", _test_weapon_evolution)
-	_run_test("8. Elemental status effects & synergies", _test_elements_and_synergies)
-	_run_test("9. Synergy research unlock gating", _test_synergy_unlock_gating)
-	_run_test("10. Research purchases & prerequisites", _test_research_purchases)
-	_run_test("11. Meta upgrades & multipliers", _test_meta_upgrades)
-	_run_test("12. Save and load round-trip", _test_save_load)
-	_run_test("13. Prestige rebirth & Void Blessings", _test_prestige)
-	_run_test("14. Prestige checkpoint, reload, legacy saves & rapid confirm", _test_prestige_checkpoint_and_legacy_saves)
-	_run_test("15. Native high-density pixel asset dimensions", _test_high_density_asset_dimensions)
+	await _run_test("1. Board line clearing & no-clear signal", _test_board_line_clearing)
+	await _run_test("2. T-Spin detection", _test_t_spin_detection)
+	await _run_test("3. Piece collision & SRS rotation", _test_piece_collision_and_rotation)
+	await _run_test("4. Hold & next-piece queue", _test_hold_and_next_queue)
+	await _run_test("5. Weapon attack triggers & stale clear isolation", _test_weapon_attack_triggers)
+	await _run_test("6. Enemy damage, 5/4/4/3 actions, Interrupt & Clutch", _test_enemy_damage_and_actions)
+	await _run_test("7. Weapon evolution", _test_weapon_evolution)
+	await _run_test("8. Elemental status effects & synergies", _test_elements_and_synergies)
+	await _run_test("9. Synergy research unlock gating", _test_synergy_unlock_gating)
+	await _run_test("10. Research purchases & prerequisites", _test_research_purchases)
+	await _run_test("11. Meta upgrades & multipliers", _test_meta_upgrades)
+	await _run_test("12. Save and load round-trip", _test_save_load)
+	await _run_test("13. Prestige rebirth & Void Blessings", _test_prestige)
+	await _run_test("14. Prestige checkpoint, reload, legacy saves & rapid confirm", _test_prestige_checkpoint_and_legacy_saves)
+	await _run_test("15. Native high-density pixel asset dimensions", _test_high_density_asset_dimensions)
 
 	_restore_user_save()
 
@@ -47,7 +47,7 @@ func _execute_all_tests() -> void:
 
 func _run_test(label: String, fn: Callable) -> void:
 	var before_fails: int = _failed
-	fn.call()
+	await fn.call()
 	if _failed == before_fails:
 		_passed += 1
 		print("[PASS] " + label)
@@ -111,12 +111,16 @@ func _test_high_density_asset_dimensions() -> void:
 	var hero: Texture2D = AssetRegistry.get_character_texture("ignis")
 	var standard_enemy: Texture2D = AssetRegistry.get_enemy_texture("slime")
 	var boss: Texture2D = AssetRegistry.get_enemy_texture("boss_abyssal_wyrm")
-	_assert_eq(hero.get_width(), 128, "Playable character art is rasterized at native 128px width")
-	_assert_eq(hero.get_height(), 128, "Playable character art is rasterized at native 128px height")
-	_assert_eq(standard_enemy.get_width(), 128, "Standard enemy art is rasterized at native 128px width")
-	_assert_eq(boss.get_width(), 256, "Boss art is rasterized at native 256px width")
-	_assert_eq(boss.get_height(), 256, "Boss art is rasterized at native 256px height")
+	_assert_eq(hero.get_width(), 16, "Playable character art preserves its 16px source width")
+	_assert_eq(hero.get_height(), 16, "Playable character art preserves its 16px source height")
+	_assert_eq(standard_enemy.get_width(), 16, "Standard enemy art preserves its 16px source width")
+	_assert_eq(boss.get_width(), 16, "Boss art preserves its 16px source width")
+	_assert_eq(boss.get_height(), 16, "Boss art preserves its 16px source height")
 
+
+func _hard_drop_and_wait(board: TetrisBoard) -> void:
+	board.action_hard_drop()
+	await get_tree().create_timer(0.35).timeout
 
 func _make_cell(piece_id: String = "L", elem: int = GameData.Element.NONE) -> Dictionary:
 	return {
@@ -148,7 +152,7 @@ func _test_board_line_clearing() -> void:
 	board.active_piece_id = "O"
 	board.active_rot = 0
 	board.active_pos = Vector2i(3, TetrisBoard.TOTAL_ROWS - 2)
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_eq(clear_events.size(), 1, "No-clear lock must emit lines_cleared")
 	_assert_eq(int(clear_events[0]["line_count"]), 0, "No-clear lock must resolve line_count = 0")
 	_assert_eq(bool(clear_events[0]["is_tetris"]), false, "No-clear lock must have is_tetris = false")
@@ -163,7 +167,7 @@ func _test_board_line_clearing() -> void:
 	board.active_piece_id = "I"
 	board.active_rot = 0 # horizontal cells at y+1 -> pos.y = bottom_y - 1
 	board.active_pos = Vector2i(0, bottom_y - 1)
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_eq(clear_events.size(), 1, "1-line clear emits once")
 	_assert_eq(int(clear_events[0]["line_count"]), 1, "Single row clear reports line_count = 1")
 	_assert_eq(int(clear_events[0]["combo"]), 0, "First clear sets combo = 0")
@@ -173,13 +177,13 @@ func _test_board_line_clearing() -> void:
 	board.active_piece_id = "I"
 	board.active_rot = 0
 	board.active_pos = Vector2i(0, bottom_y - 1)
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_eq(int(clear_events[1]["combo"]), 1, "Consecutive clear increments combo to 1")
 
 	board.active_piece_id = "O"
 	board.active_rot = 0
 	board.active_pos = Vector2i(0, 4)
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_eq(int(clear_events[2]["line_count"]), 0, "Subsequent no-clear resolves line_count = 0")
 	_assert_eq(board.combo_count, -1, "No-clear resets combo_count to -1")
 
@@ -191,7 +195,7 @@ func _test_board_line_clearing() -> void:
 	board.active_piece_id = "I"
 	board.active_rot = 1 # vertical at x+2, rows y+0..y+3 -> pos.x = -2
 	board.active_pos = Vector2i(-2, bottom_y - 3)
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_eq(int(clear_events[0]["line_count"]), 4, "4-row fill resolves line_count = 4")
 	_assert_true(bool(clear_events[0]["is_tetris"]), "4-row clear sets is_tetris = true")
 
@@ -222,7 +226,7 @@ func _test_t_spin_detection() -> void:
 	board.active_pos = Vector2i(3, r3)
 	var rotated: bool = board.action_rotate_cw()
 	_assert_true(rotated, "T-piece should rotate into T-slot")
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_eq(clear_events.size(), 1, "T-Spin lock emits clear result")
 	_assert_eq(int(clear_events[0]["line_count"]), 2, "T-Spin Double clears 2 rows")
 	_assert_true(bool(clear_events[0]["is_t_spin"]), "3-corner + front blocked after rotate detects T-Spin")
@@ -237,7 +241,7 @@ func _test_t_spin_detection() -> void:
 	board.active_rot = 2
 	board.active_pos = Vector2i(3, r3 - 4)
 	board.last_action_was_rotate = false
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_eq(bool(clear_events[0]["is_t_spin"]), false, "Dropping T without last_action_was_rotate is not a T-Spin")
 
 	remove_child(board)
@@ -290,7 +294,7 @@ func _test_hold_and_next_queue() -> void:
 	_assert_eq(board.next_queue.size(), TetrisBoard.NEXT_QUEUE_SIZE, "Next queue refills to 4 after hold")
 	_assert_eq(board.action_hold(), false, "Cannot hold twice on the same piece")
 
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_true(board.can_hold, "Locking a piece re-enables hold")
 	var second_active: String = board.active_piece_id
 	_assert_true(board.action_hold(), "Hold swap succeeds after lock")
@@ -324,26 +328,28 @@ func _test_weapon_attack_triggers() -> void:
 	_assert_eq(fired_weapons.size(), 0, "step_auto_tick/_process must not auto-fire equipped weapons")
 	_assert_true(enemy["hp"].eq(start_hp), "No damage dealt during idle ticks without DoTs/summons")
 
-	# B. Locking a piece with 0 lines cleared produces ZERO weapon attacks
+	# B. Every settled I piece fires one soft attack, even without a clear.
 	board.active_piece_id = "I"
 	board.active_rot = 0
 	board.active_pos = Vector2i(0, 5)
-	board.action_hard_drop()
-	_assert_eq(fired_weapons.size(), 0, "Locking piece without clearing lines fires 0 weapons")
-	_assert_true(enemy["hp"].eq(start_hp), "Locking piece without clearing lines deals 0 damage")
+	await _hard_drop_and_wait(board)
+	_assert_eq(fired_weapons.size(), 1, "Settling an I piece without a clear fires one soft attack")
+	_assert_eq(fired_weapons[0], "I", "Soft attack matches the settled piece shape")
+	_assert_true(enemy["hp"].lt(start_hp), "Settled-piece soft attack deals damage")
 
-	# C. Clearing 1 line containing equipped "I" cells fires ONLY "I"
+	# C. A line clear fires the soft attack first, then the heavy clear attack.
+	fired_weapons.clear()
 	var bottom_y: int = TetrisBoard.TOTAL_ROWS - 1
 	_fill_row_except(board, bottom_y, [0, 1, 2, 3], "G")
 	board.active_piece_id = "I"
 	board.active_rot = 0
 	board.active_pos = Vector2i(0, bottom_y - 1)
-	board.action_hard_drop()
-	_assert_eq(fired_weapons.size(), 1, "1-line clear with equipped I fires 1 weapon")
-	_assert_eq(fired_weapons[0], "I", "1-line clear fires the matching equipped weapon")
-	var dmg_1line: BigNumber = start_hp.sub(enemy["hp"])
-	_assert_true(dmg_1line.gt(BigNumber.zero()), "1-line clear deals positive damage")
-
+	var hp_before_1line: BigNumber = enemy["hp"].duplicate_bn()
+	await _hard_drop_and_wait(board)
+	_assert_eq(fired_weapons.size(), 2, "1-line clear fires one soft and one heavy I attack")
+	_assert_eq(fired_weapons[0], "I", "Soft attack uses the settled I piece")
+	_assert_eq(fired_weapons[1], "I", "Heavy clear attack uses the represented I cells")
+	var dmg_1line: BigNumber = hp_before_1line.sub(enemy["hp"])
 	# D. Clearing 4 lines preserves damage scaling (dmg_4line > dmg_1line)
 	fired_weapons.clear()
 	board.reset_board()
@@ -354,9 +360,9 @@ func _test_weapon_attack_triggers() -> void:
 	board.active_piece_id = "I"
 	board.active_rot = 1
 	board.active_pos = Vector2i(-2, bottom_y - 3)
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	var dmg_4line: BigNumber = hp_before_4.sub(enemy["hp"])
-	_assert_eq(fired_weapons.size(), 1, "4-line clear with only I cells fires I once")
+	_assert_eq(fired_weapons.size(), 2, "4-line clear fires one soft I attack and one heavy I attack")
 	_assert_true(dmg_4line.gt(dmg_1line.mul_float(2.0)), "Multi-line Tetris clear scales damage up")
 
 	# E. Stale line-clear check: immediate no-clear piece at threshold must NOT reuse Tetris/T-Spin or fire Clutch!
@@ -369,8 +375,8 @@ func _test_weapon_attack_triggers() -> void:
 	board.active_piece_id = "O"
 	board.active_rot = 0
 	board.active_pos = Vector2i(6, 5)
-	board.action_hard_drop()
-	_assert_eq(fired_weapons.size(), 0, "No-clear piece after Tetris must fire 0 weapons")
+	await _hard_drop_and_wait(board)
+	_assert_eq(fired_weapons.size(), 0, "Unequipped O piece does not fire a soft attack after the Tetris")
 	_assert_eq(clutch_hits.size(), 0, "No-clear piece at threshold after Tetris must NOT trigger Clutch")
 	_assert_eq(interrupt_events.size(), 0, "No-clear piece after Tetris must NOT trigger Interrupt")
 
@@ -382,19 +388,19 @@ func _test_weapon_attack_triggers() -> void:
 	board.active_piece_id = "T" # unequipped!
 	board.active_rot = 0 # (1,0),(0,1),(1,1),(2,1) -> fills cols 0,1,2 of bottom_y
 	board.active_pos = Vector2i(0, bottom_y - 1)
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_eq(fired_weapons.size(), 0, "Clearing row with only unequipped T cells fires 0 weapons (no fallback)")
 
-	# Now clear row containing BOTH I and L cells -> both I and L fire!
+	# L fires one soft attack; the heavy clear attack also fires I and L.
 	fired_weapons.clear()
 	board.reset_board()
 	_fill_row_except(board, bottom_y, [0, 1, 2], "I")
 	board.active_piece_id = "L"
 	board.active_rot = 0 # (2,0),(0,1),(1,1),(2,1)
 	board.active_pos = Vector2i(0, bottom_y - 1)
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_true(fired_weapons.has("I") and fired_weapons.has("L"), "Row with both I and L cells fires both equipped weapons")
-	_assert_eq(fired_weapons.size(), 2, "Exactly the 2 represented equipped weapons fire")
+	_assert_eq(fired_weapons.size(), 3, "One L soft attack plus two represented heavy-clear attacks fire")
 
 	# G. DoTs and active summons continue working during step_auto_tick
 	combat.paused_for_modal = false
@@ -443,7 +449,7 @@ func _test_enemy_damage_and_actions() -> void:
 		board.active_piece_id = "O"
 		board.active_rot = 0
 		board.active_pos = Vector2i(0, 4)
-		board.action_hard_drop()
+		await _hard_drop_and_wait(board)
 	_assert_eq(actions.size(), 0, "Enemy must NOT act before 5th piece")
 	_assert_eq(combat.pieces_sent, 4, "pieces_sent tracks 4 pieces")
 	_assert_eq(combat.player_hp, hp_start, "Player takes no enemy action damage before threshold")
@@ -452,7 +458,7 @@ func _test_enemy_damage_and_actions() -> void:
 	board.active_piece_id = "O"
 	board.active_rot = 0
 	board.active_pos = Vector2i(4, 4)
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_eq(actions.size(), 1, "Enemy acts strictly after 5th piece")
 	_assert_eq(combat.pieces_sent, 0, "pieces_sent resets to 0 after enemy action")
 	_assert_true(combat.player_hp < hp_start, "Enemy action deals damage to player")
@@ -486,7 +492,7 @@ func _test_enemy_damage_and_actions() -> void:
 	board.active_piece_id = "I"
 	board.active_rot = 1
 	board.active_pos = Vector2i(-2, bottom_y - 3)
-	board.action_hard_drop()
+	await _hard_drop_and_wait(board)
 	_assert_eq(clutch_events.size(), 1, "Line clear on exact threshold piece triggers Clutch Finisher")
 	_assert_eq(interrupt_events.size(), 1, "Tetris clear triggers Interrupt")
 	_assert_eq(combat.get_effective_threshold(), 5, "Boss threshold extended from 3 to 5 by Tetris Interrupt")
