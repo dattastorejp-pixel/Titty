@@ -77,6 +77,7 @@ var weapon_elements: Dictionary = {} # piece_id -> GameData.Element
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _flash_rows: Array[int] = []
+var _clear_anim_cells: Array[Dictionary] = []
 var _flash_timer: float = 0.0
 var _interference_flash_timer: float = 0.0
 var _interference_flash_color: Color = Color("#ff4769")
@@ -117,6 +118,7 @@ func reset_board() -> void:
 	synergy_gravity_slow_timer = 0.0
 	freeze_debuff_timer = 0.0
 	_flash_rows.clear()
+	_clear_anim_cells.clear()
 	_flash_timer = 0.0
 	last_clear_result = {}
 
@@ -759,12 +761,19 @@ func _lock_active_piece() -> void:
 
 	# Clear full rows BEFORE emitting piece_locked?
 	# Wait: emit lines_cleared first if lines cleared, then piece_locked (or bundle lines_cleared inside CombatManager).
-	# Emitting lines_cleared BEFORE piece_locked ensures CombatManager knows exact lines cleared on this piece
-	# when evaluating Clutch Finishers & Interrupts inside piece_locked!
+	# Resolve the board first, but hold all combat/reward signals until the clear animation finishes.
 	last_clear_result = {}
 	_process_line_clears(t_spin_info)
 	locked_payload["line_count"] = int(last_clear_result.get("line_count", 0))
 
+	if int(last_clear_result.get("line_count", 0)) > 0:
+		var was_board_paused: bool = board_paused
+		board_paused = true
+		queue_redraw()
+		await get_tree().create_timer(0.30).timeout
+		board_paused = was_board_paused
+
+	lines_cleared.emit(last_clear_result)
 	piece_locked.emit(locked_payload)
 
 	if not game_over:
@@ -801,7 +810,6 @@ func _process_line_clears(t_spin_info: Dictionary) -> void:
 			"burned_cleared": 0,
 			"volatile_chain_clears": 0
 		}
-		lines_cleared.emit(last_clear_result)
 		return
 
 	combo_count += 1
@@ -821,6 +829,7 @@ func _process_line_clears(t_spin_info: Dictionary) -> void:
 			var is_burned: bool = bool(cell.get("burned", false))
 			cleared_cells.append({
 				"pos": Vector2i(x, row_y),
+				"color": cell.get("color", Color.WHITE),
 				"piece_id": cell.get("piece_id", "T"),
 				"element": cell.get("element", GameData.Element.NONE),
 				"modifier": mod,
@@ -885,7 +894,8 @@ func _process_line_clears(t_spin_info: Dictionary) -> void:
 	var is_t_spin: bool = bool(t_spin_info.get("is_t_spin", false))
 
 	_flash_rows = full_rows.duplicate()
-	_flash_timer = 0.18
+	_clear_anim_cells = cleared_cells.duplicate(true)
+	_flash_timer = 0.30
 	SfxSynth.play_line_clear(line_count, combo_count, is_t_spin)
 
 	last_clear_result = {
@@ -903,7 +913,6 @@ func _process_line_clears(t_spin_info: Dictionary) -> void:
 		"burned_cleared": burned_cleared,
 		"volatile_chain_clears": volatile_chain_clears
 	}
-	lines_cleared.emit(last_clear_result)
 
 
 func _trigger_interference_flash(color: Color) -> void:
@@ -936,6 +945,19 @@ func _draw() -> void:
 				continue
 			var pos_px: Vector2 = Vector2(float(gx) * cs, float(vy) * cs)
 			_draw_pixel_block(pos_px, cs, cell)
+
+	# Repaint the cleared cells from their captured snapshot while the clear animation plays.
+	# The grid rows have already collapsed, but combat resolution waits until this visual completes.
+	if _flash_timer > 0.0:
+		var clear_alpha: float = clampf(_flash_timer / 0.30, 0.0, 1.0)
+		for cell_info in _clear_anim_cells:
+			var cell_pos: Vector2i = cell_info["pos"]
+			if cell_pos.y >= BUFFER_ROWS and cell_pos.y < TOTAL_ROWS:
+				var visual_pos := Vector2(float(cell_pos.x) * cs, float(cell_pos.y - BUFFER_ROWS) * cs)
+				var cell_col: Color = cell_info.get("color", Color.WHITE)
+				cell_col = cell_col.lerp(Color.WHITE, 0.35 + (1.0 - clear_alpha) * 0.65)
+				cell_col.a = clear_alpha
+				draw_rect(Rect2(visual_pos + Vector2(1.0, 1.0), Vector2(cs - 2.0, cs - 2.0)), cell_col, true)
 
 	# High-contrast ghost piece projection
 	if not game_over and not active_piece_id.is_empty() and bool(SaveManager.settings.get("show_ghost_piece", true)):
