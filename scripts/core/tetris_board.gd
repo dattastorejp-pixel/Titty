@@ -152,6 +152,7 @@ func _process(delta: float) -> void:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
 		if _flash_timer <= 0.0:
 			_flash_rows.clear()
+			_clear_anim_cells.clear()
 		queue_redraw()
 
 	if _interference_flash_timer > 0.0:
@@ -767,6 +768,7 @@ func _lock_active_piece() -> void:
 	locked_payload["line_count"] = int(last_clear_result.get("line_count", 0))
 
 	if int(last_clear_result.get("line_count", 0)) > 0:
+		active_piece_id = "" # Hide the locked piece while the cleared-row snapshot animates.
 		var was_board_paused: bool = board_paused
 		board_paused = true
 		queue_redraw()
